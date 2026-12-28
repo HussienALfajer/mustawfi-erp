@@ -16,7 +16,7 @@ He created Claude Code. The thread has twelve points: <https://x.com/bcherny/sta
 | 6 | Say what you want, not how | Adopt, with a spec for risky work: accounting rules are requirements, not method |
 | 7 | Connect Claude to your tools, and ask which context it lacked | Adopt when needed: GitHub first, then error monitoring |
 | 8 | Keep product, design and security principles in the repository | Done: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md` |
-| 9 | Automate review, follow-up and approval | Review and follow-up yes. **Approval no**: nobody else on this project can catch a wrong posting rule |
+| 9 | Automate review, follow-up and approval | Adopt. The owner chose automatic merging after the checks (D10). Nobody else on this project can catch a wrong posting rule, so the owner approves worked examples before the build, and drafts wait |
 | 10 | Let Claude optimise against a number | Later: opening time on an old PC, time for a ten-line bill, sync size |
 | 11 | Ask for explanations as pages or video | Adopt. This is how the owner reviews high-risk work |
 | 12 | Ask for things that seem too hard | Adopt for the work, not for the first version's scope |

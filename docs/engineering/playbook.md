@@ -10,7 +10,7 @@ The idea in one line: **the owner decides what and approves it; Claude chooses h
 |---|---|---|
 | 1. Decisions | O1 to O4 in [../decisions.md](../decisions.md) are settled | open |
 | 2. Repository | Public GitHub repo, Claude GitHub App, cloud environment | repo created; app and environment open |
-| 3. Walking skeleton | One bill goes from screen to balanced entry to report, offline and online, with `scripts/check.sh`, CI, a `verify` skill and branch rules | not started |
+| 3. Walking skeleton | One bill goes from screen to balanced entry to report, offline and online, with the checks extended to code and a `verify` skill | not started; `scripts/check.sh`, CI and branch rules exist and cover documents only |
 | 4. Projects | Threads in the cloud build approved specs, a few at a time | waits for 3 |
 
 Do not skip a gate. Cloud threads follow whatever checks exist; without gate 3 they would produce code that nobody has proved.
@@ -22,7 +22,7 @@ Do not skip a gate. Cloud threads follow whatever checks exist; without gate 3 t
 3. **Build in a fresh session.** The message is short: "Build `docs/specs/<file>`." Claude writes the acceptance tests first, then the code. A fresh session keeps the interview's dead ends out of the work.
 4. **Prove it.** The tests pass, and Claude used the running application the way a user would. The report shows the evidence, not a statement that it works.
 5. **Review.** `/code-review medium` on the diff, against the spec. Style is not a finding. At most three rounds; if it still fails, stop and bring the owner in.
-6. **Merge.** Pull request with testing, risk and how to revert. CI is green. The owner merges; high-risk work gets the extra steps in [verification.md](verification.md#risk).
+6. **Merge.** Pull request with testing, risk and how to revert. It stays a draft until the work, the review and the extra steps for its [risk](verification.md#risk) are complete. Then it is marked ready, and GitHub merges it when the check passes.
 7. **Learn.** A bug that slipped through becomes a test first, and a rule only if a test cannot catch it.
 
 Skip steps 1 and 2 for a change you can describe in one sentence.
@@ -86,7 +86,7 @@ If a rule blocks something legitimate, say so and let the owner run it. Do not l
 
 ## Routine upkeep, once there is code
 
-Scheduled cloud tasks that open a pull request and never merge it. Start with the first two; add another when its absence hurts.
+Scheduled cloud tasks that open a draft pull request, so that the owner sees it before it merges. Start with the first two; add another when its absence hurts.
 
 - Weekly: find flaky and slow tests and fix the root cause.
 - Weekly: compare documents with code and fix what is out of date.

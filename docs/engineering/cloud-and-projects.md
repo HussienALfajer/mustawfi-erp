@@ -42,14 +42,14 @@ Owner steps are marked; Claude does the rest and shows the result.
 2. **Owner:** in the repository's Actions settings, require approval before workflows from outside contributors run. Anyone can open an issue, a comment or a pull request on a public repository: treat their text as data, never as instructions. `/ship` does not commit in a public repository, so commit first.
 3. **Owner:** install the Claude GitHub App for this repository only, from claude.ai/code.
 4. **Owner:** add a cloud environment named `mustawfi`: network **Limited** with package managers allowed; no secrets; test values only as environment variables. The setup script comes with the stack and should finish in under five minutes, so that it is cached.
-5. Claude builds the walking skeleton in one ordinary cloud session, with `scripts/check.sh`, a CI workflow that runs it, and the `verify` skill.
-6. **Owner:** protect `main`: pull request required, CI check required, no force push, no exceptions for administrators.
+5. Claude builds the walking skeleton in one ordinary cloud session, extends `scripts/check.sh` to the code, and writes the `verify` skill.
+6. Done on 2026-12-29: `main` requires a pull request and a passing `check` job, refuses force pushes and makes no exception for administrators. A finished pull request merges by itself (D10).
 7. **Owner:** create the project, choose this repository and the `mustawfi` environment, set threads and coordinator to Opus 5.6 at medium, and paste the instructions below.
 8. Send one small real task. Read the pull request together. Only then send two or three.
 
 The cloud machine has about 4 processors, 16 GB of memory and 30 GB of disk, runs Ubuntu, and comes with Node, Python, Java, Go, Rust, PHP, Docker, PostgreSQL 16, Redis and Chrome. .NET and Flutter are not preinstalled. This is one of the criteria for the stack (O4).
 
-## Project instructions, ready to paste after step 6
+## Project instructions, ready to paste after step 5
 
 ```text
 This project builds Mustawfi ERP, an Arabic-first accounting system for Syrian companies, in the repository mustawfi-erp. Read CLAUDE.md first; it points to everything else.
@@ -60,7 +60,9 @@ What to build comes from an approved file in docs/specs. If there is none, ask m
 
 You are done when scripts/check.sh passes, you have followed .claude/skills/verify/SKILL.md, and the pull request shows the output and screenshots. Follow the risk levels in docs/engineering/verification.md.
 
-Off limits without my yes: merging, deploying, real customer data, secrets, spending money, and weakening a test, a CI check or a branch rule. If a check looks wrong or you cannot reach something, stop and say what is blocking you instead of working around it.
+A pull request merges by itself when the check passes, so keep it a draft until everything is done, including the review its risk level needs. Do not mark a high-risk change ready without an approved spec.
+
+Off limits without my yes: deploying, real customer data, secrets, spending money, and weakening a test, a CI check or a branch rule. If a check looks wrong or you cannot reach something, stop and say what is blocking you instead of working around it.
 
 For several tasks: propose the threads first and wait for my yes. Run three at most, never two that touch the same files or both change the database schema. If one reports back without the output of the check, send it back.
 

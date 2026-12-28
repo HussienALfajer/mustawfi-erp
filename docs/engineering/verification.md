@@ -1,6 +1,6 @@
 # Verification: how we know it is right
 
-**Status: the plan for the first code, 2026-12-29. No check described here exists yet.** Whoever builds the walking skeleton creates them and updates this file.
+**Status, 2026-12-29: `scripts/check.sh` and CI exist and check the documents, the feature list and the settings. Everything about accounting below is the plan for the first code.** Whoever builds the walking skeleton creates those checks and updates this file.
 
 An accounting system has an advantage: most of what must be true can be stated exactly. We use that. A feature is done when a check proves it, not when it looks right.
 
@@ -46,17 +46,19 @@ On Windows, run the script through Git Bash or WSL. CI is the judge if they disa
 
 ## Risk
 
-| Level | Examples | Before merge |
+A pull request merges by itself when the checks pass (D10). So everything in the last column is finished while it is still a draft.
+
+| Level | Examples | Before it is marked ready |
 |---|---|---|
 | Low | Text, layout, documents | CI green |
 | Normal | A new report, a list, a card | CI green, `/code-review medium`, screenshots in the pull request |
-| High | Posting, rounding, cost, sync, migration, permissions, company separation, tax, payments, sign-in | All of the above, an approved spec, new invariant or worked example, a second review in a fresh session at high effort, and the owner's yes after a plain-Arabic explanation of what could go wrong and how to undo it |
+| High | Posting, rounding, cost, sync, migration, permissions, company separation, tax, payments, sign-in | All of the above, an approved spec, new invariant or worked example, a second review in a fresh session at high effort, and a plain-Arabic note to the owner on what could go wrong and how to undo it |
 
-The owner does not read code. For high-risk work the owner checks the worked examples and the behaviour on screen, and Claude never presents the approval as a code review.
+The owner does not read code, so the owner's control comes before the work: the spec and its worked examples. A high-risk change without an approved spec stays a draft until the owner has seen the figures and the behaviour on screen.
 
 ## Rules that keep checks honest
 
-- A change that builds a feature does not weaken the tests that judge it. If a test looks wrong, stop and say so; changing it is a separate pull request.
+- A change that builds a feature does not weaken the tests that judge it. If a test looks wrong, stop and say so; changing it is a separate pull request. One that touches `.github/` or `scripts/check*` is not merged automatically.
 - Fix the cause of a flaky test. Do not retry it until it passes.
 - Put new automatic gates in warning mode for a week, then make them block.
 - Tax, currency and payroll expectations cite a source and a date, because the law moves.

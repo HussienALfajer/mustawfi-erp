@@ -15,6 +15,7 @@ One place for what the owner decided and what is still open. Newest last. Add a 
 | D7 | 2026-12-29 | All work is done through Claude Code, mostly on Opus 5.6 | The method is in `engineering/playbook.md` |
 | D8 | 2026-12-29 | The GitHub repository is public | Branch rules work without a paid plan. Anyone can read the code and plans. No licence has been chosen, so nobody is granted a right to reuse the code: see O5 |
 | D9 | 2026-12-29 | The competitor study is kept in a separate private repository, `mustawfi-research` | It is never committed here. On the owner's computer its Git data is in `.research.git`; to save a change: `git --git-dir=.research.git add -A`, then `commit` and `push` with the same option |
+| D10 | 2026-12-29 | A finished pull request merges by itself when the checks pass | The owner approves the spec before the work, not the merge after it. Drafts wait. Changes to the checks themselves wait for the owner. Deploying and migrating real data still need the owner's yes |
 
 ## Open, in the order to settle them
 

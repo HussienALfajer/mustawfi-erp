@@ -31,4 +31,6 @@ To check whether a competitor has a feature, search the two `docs/research/*-fea
 - Work only inside this folder. Never open, analyse or reuse another project on drive D unless the owner asks for it by name.
 - Clean room: never copy code, table structures, texts or designs from either competitor.
 - The repository is public: everything in a commit, a pull request or a CI log can be read by anyone and cannot be taken back. Never put real customer data, credentials, vendor files or the owner's personal details in it, in a test or in a cloud session.
-- Work on a branch and open a pull request; the owner merges. Commands that destroy work are blocked in `.claude/settings.json`: if one is really needed, ask the owner to run it.
+- Work on a branch and open a pull request. GitHub merges it by itself when the `check` job passes (decision D10), so a pull request that is not a draft means "finished": open it as a draft while anything is missing, including the review that `docs/engineering/verification.md` asks for. Do not merge by hand. A pull request that changes `.github/` or `scripts/check*` waits for the owner.
+- Run `bash scripts/check.sh` before you push. Extend it when you add something that can break.
+- Commands that destroy work are blocked in `.claude/settings.json`: if one is really needed, ask the owner to run it.

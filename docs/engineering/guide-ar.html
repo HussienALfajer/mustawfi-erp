@@ -57,7 +57,7 @@ details{margin-top:22px;border-top:1px solid #45484d;padding-top:12px}summary{cu
 <section class="band" id="words"><div class="in"><h2>كلمات ستراها كثيرًا</h2><dl>
 <div><dt>المستودع</dt><dd>المكان الذي تُحفظ فيه ملفات المشروع وكل تاريخها على GitHub.</dd></div>
 <div><dt>الفرع</dt><dd>نسخة جانبية يعمل عليها Claude دون أن يمس النسخة الأساسية.</dd></div>
-<div><dt>طلب الدمج (Pull request)</dt><dd>صفحة على GitHub تعرض التعديل ونتيجة فحصه. لا يدخل التعديل النظام حتى تضغط Merge.</dd></div>
+<div><dt>طلب الدمج (Pull request)</dt><dd>صفحة على GitHub تعرض التعديل ونتيجة فحصه. يدخل التعديل وحده عندما ينجح الفحص، ما دام غير مكتوب عليه Draft (مسودة).</dd></div>
 <div><dt>الفحص الآلي</dt><dd>اختبارات تعمل وحدها مع كل تعديل، وتظهر خضراء إذا نجحت وحمراء إذا فشلت.</dd></div>
 <div><dt>الجهد (Effort)</dt><dd>مقدار التفكير قبل الجواب. تختاره مع النموذج من القائمة عند صندوق الرسالة.</dd></div>
 <div><dt>الوضع التلقائي (Auto)</dt><dd>يعمل Claude دون سؤالك عن كل خطوة، مع حارس يوقف الأوامر الخطرة. تختاره من قائمة الأوضاع عند صندوق الرسالة.</dd></div>
@@ -66,10 +66,10 @@ details{margin-top:22px;border-top:1px solid #45484d;padding-top:12px}summary{cu
 <section class="band alt" id="feature"><div class="in"><h2>كيف تُبنى كل ميزة</h2>
 <ol><li><strong>تصف المشكلة بكلماتك.</strong> لا تحتاج إلى أي مصطلح تقني.</li>
 <li><strong>يسألك <bdi dir="ltr">/spec</bdi> سؤالًا سؤالًا</strong>، ثم يكتب مواصفة فيها أمثلة بأرقام حقيقية.</li>
-<li><strong>توافق على الأمثلة.</strong> هذه أهم لحظة لك: المثال الخاطئ يعني ميزة خاطئة.</li>
+<li><strong>توافق على الأمثلة.</strong> هذه أهم لحظة لك، لأن الدمج بعدها تلقائي: المثال الخاطئ يعني ميزة خاطئة.</li>
 <li><strong>تفتح جلسة جديدة للبناء.</strong> تُكتب الاختبارات من أمثلتك أولًا، ثم الكود.</li>
 <li><strong>يستعمل Claude البرنامج كما يستعمله المحاسب</strong>، ويعرض عليك الدليل: نتيجة الفحص وصور الشاشة.</li>
-<li><strong>مراجعة مستقلة، ثم تدمج أنت.</strong> ما يمس المال أو المخزون أو الصلاحيات يحتاج مراجعة ثانية وشرحًا بالعربية لما قد يخطئ وكيف يُلغى.</li></ol>
+<li><strong>مراجعة مستقلة، ثم دمج تلقائي بعد نجاح الفحص.</strong> ما يمس المال أو المخزون أو الصلاحيات يبقى مسودة حتى تنتهي مراجعة ثانية، ويصلك شرح بالعربية لما قد يخطئ وكيف يُلغى.</li></ol>
 <p class="mute">التعديل الذي تصفه في جملة واحدة لا يحتاج إلى مواصفة.</p></div></section>
 
 <section class="band" id="messages"><div class="in"><h2>رسائل جاهزة للنسخ</h2><p>اذكر ما تريده، ولماذا، وكيف تعرف أنه نجح. واترك الطريقة لـ<bdi>Claude</bdi>. الرسائل أمثلة: بدّل التفاصيل بما يناسبك.</p><div id="msgs"></div></div></section>
@@ -82,22 +82,22 @@ details{margin-top:22px;border-top:1px solid #45484d;padding-top:12px}summary{cu
 <tr><td>اختيار التقنية وبنية النظام، أو عمل يستمر أيامًا دونك</td><td data-l="النموذج">ابدأ بـ<bdi>Opus 5.6</bdi>، ثم Fable 5.2 إذا لم يكفِ</td><td data-l="الجهد">مرتفع</td></tr></tbody></table>
 <p>إذا لم تعجبك النتيجة، فغيّر شيئًا واحدًا كل مرة وبهذا الترتيب: أعطه طريقة أوضح للتأكد، ثم ارفع الجهد درجة، ثم جرّب نموذجًا أقوى. وإذا فشل تصحيح الشيء نفسه مرتين، فابدأ جلسة جديدة برسالة أوضح.</p></div></section>
 
-<section class="band" id="boris"><div class="in"><h2>منشور بوريس: نأخذ معظمه، ونؤجل اثنتين، ونرفض واحدة</h2>
+<section class="band" id="boris"><div class="in"><h2>منشور بوريس: نأخذ معظمه، ونؤجل اثنتين</h2>
 <p>بوريس تشيرني هو منشئ Claude Code. يصف <a href="https://x.com/bcherny/status/2135821781680509089">في منشوره</a> عمله داخل Anthropic على برنامج كبير وناضج، وحوله مبرمجون يراجعون. مشروعك في بدايته، لذلك لا ينطبق عليه كل شيء كما هو.</p>
-<div class="two"><div><h3>نأخذها</h3><ul><li><strong>أعطه طريقة للتأكد من عمله.</strong> هذه أهم نصيحة لنظام محاسبة.</li><li>ابنِ في السحابة، واستعمل Projects بعد النسخة المصغّرة.</li><li>استعمل الوضع التلقائي (auto).</li><li>قل ما تريد، لا كيف يُنفَّذ.</li><li>اكتب مبادئ المنتج والتصميم والأمان في المشروع. تم ذلك.</li><li>صِله بالأدوات التي يحتاجها، وأولها GitHub.</li><li>اجعل Claude يراجع الكود ويتابع طلبات الدمج وحده، والدمج لك.</li><li>اطلب شرحًا على شكل صفحة عندما يكون الأمر معقدًا.</li><li>أعطه المهمة الصعبة كاملة بدل تقسيمها إلى خطوات، دون أن توسّع نطاق النسخة الأولى.</li></ul></div>
-<div><h3>نؤجلها أو نرفضها</h3><ul><li><strong>المهام الأسبوعية التلقائية:</strong> بعد وجود كود، ونبدأ باثنتين.</li><li><strong>تحسين الأداء بأرقام مستهدفة:</strong> بعد أول نسخة تعمل.</li><li><strong>الموافقة التلقائية على الدمج:</strong> <span class="no">لا نأخذها.</span> لا أحد غيرك في المشروع يلاحظ قاعدة محاسبية خاطئة.</li></ul></div></div></div></section>
+<div class="two"><div><h3>نأخذها</h3><ul><li><strong>أعطه طريقة للتأكد من عمله.</strong> هذه أهم نصيحة لنظام محاسبة.</li><li>ابنِ في السحابة، واستعمل Projects بعد النسخة المصغّرة.</li><li>استعمل الوضع التلقائي (auto).</li><li>قل ما تريد، لا كيف يُنفَّذ.</li><li>اكتب مبادئ المنتج والتصميم والأمان في المشروع. تم ذلك.</li><li>صِله بالأدوات التي يحتاجها، وأولها GitHub.</li><li>اجعل Claude يراجع الكود ويتابع طلبات الدمج، والدمج تلقائي بعد نجاح الفحص.</li><li>اطلب شرحًا على شكل صفحة عندما يكون الأمر معقدًا.</li><li>أعطه المهمة الصعبة كاملة بدل تقسيمها إلى خطوات، دون أن توسّع نطاق النسخة الأولى.</li></ul></div>
+<div><h3>نؤجلها</h3><ul><li><strong>المهام الأسبوعية التلقائية:</strong> بعد وجود كود، ونبدأ باثنتين.</li><li><strong>تحسين الأداء بأرقام مستهدفة:</strong> بعد أول نسخة تعمل.</li></ul></div></div></div></section>
 
 <section class="band k" id="setup"><div class="in"><h2>خطوات تجهيز السحابة بالترتيب</h2>
 <ol class="steps">
-<li><b>تم</b><span>إنشاء مستودع عام باسم <code>mustawfi-erp</code> على GitHub. كل ما يُرفع إليه يراه الجميع، لذلك بقيت دراسة المنافسين على حاسوبك.</span></li>
+<li><b>تم</b><span>إنشاء مستودع عام باسم <code>mustawfi-erp</code> على GitHub. كل ما يُرفع إليه يراه الجميع، لذلك حُفظت دراسة المنافسين في مستودع خاص.</span></li>
+<li><b>تم</b><span>حماية الفرع الرئيسي <bdi>main</bdi>: لا يتغير إلا بطلب دمج نجح فحصه، ثم يُدمج وحده. الطلبات التي تغيّر الفحص نفسه تنتظر ضغطتك.</span></li>
 <li class="you"><b>أنت</b><span>تقرر قبل أول كود: هل يبقى كود النظام عامًا؟ ما يُنشر يمكن لأي منافس نسخه ولا يمكن سحبه.</span></li>
 <li class="you"><b>أنت</b><span>تثبّت تطبيق Claude على GitHub لهذا المستودع وحده، من <a href="https://claude.ai/code">claude.ai/code</a>.</span></li>
 <li class="you"><b>أنت</b><span>تنشئ بيئة سحابية باسم <code>mustawfi</code>، وتختار الشبكة المحدودة (Limited)، وتفعّل السماح بمديري الحزم (package managers) لينزّل Claude ما يحتاجه البناء. لا تضع فيها أي كلمة سر أو مفتاح.</span></li>
-<li><b>Claude</b><span>يبني النسخة المصغّرة والفحص الآلي في جلسة سحابية واحدة، ثم تدمجها أنت.</span></li>
-<li class="you"><b>أنت</b><span>تحمي الفرع الرئيسي <bdi>main</bdi> من إعدادات المستودع: لا تعديل إلا بطلب دمج، والفحص الآلي ناجح، ومنع الدفع بالقوة (force push)، دون استثناء للمدير. يرشدك Claude شاشةً شاشة.</span></li>
+<li><b>Claude</b><span>يبني النسخة المصغّرة والفحص الآلي في جلسة سحابية واحدة.</span></li>
 <li class="you"><b>أنت</b><span>تنشئ المشروع في Projects: تختار المستودع، وبيئة <bdi dir="ltr">mustawfi</bdi>، ونموذج Opus 5.6 بجهد متوسط للمنسق وللمهام. ثم تلصق التعليمات أدناه في خانة التعليمات.</span></li>
 <li><b>معًا</b><span>مهمة واحدة صغيرة أولًا. إذا أعجبتك النتيجة، فمهمتان أو ثلاث معًا.</span></li></ol>
-<details><summary>تعليمات Projects الجاهزة</summary><p>هي بالإنجليزية لأن Claude يقرؤها. تطلب منه أن يكلمك بالعربية، وألا يبني إلا من مواصفة وافقتَ عليها، وأن يثبت النتيجة، وألا يدمج أو ينشر أو ينفق مالًا دون موافقتك.</p><pre id="ins">This project builds Mustawfi ERP, an Arabic-first accounting system for Syrian companies, in the repository mustawfi-erp. Read CLAUDE.md first; it points to everything else.
+<details><summary>تعليمات Projects الجاهزة</summary><p>هي بالإنجليزية لأن Claude يقرؤها. تطلب منه أن يكلمك بالعربية، وألا يبني إلا من مواصفة وافقتَ عليها، وأن يثبت النتيجة، وألا ينشر أو ينفق مالًا دون موافقتك.</p><pre id="ins">This project builds Mustawfi ERP, an Arabic-first accounting system for Syrian companies, in the repository mustawfi-erp. Read CLAUDE.md first; it points to everything else.
 
 Talk to me in Arabic. I am the owner and I do not read code: explain results, risks and choices in plain words. Files in the repository stay in English; text that users see is Arabic.
 
@@ -105,7 +105,9 @@ What to build comes from an approved file in docs/specs. If there is none, ask m
 
 You are done when scripts/check.sh passes, you have followed .claude/skills/verify/SKILL.md, and the pull request shows the output and screenshots. Follow the risk levels in docs/engineering/verification.md.
 
-Off limits without my yes: merging, deploying, real customer data, secrets, spending money, and weakening a test, a CI check or a branch rule. If a check looks wrong or you cannot reach something, stop and say what is blocking you instead of working around it.
+A pull request merges by itself when the check passes, so keep it a draft until everything is done, including the review its risk level needs. Do not mark a high-risk change ready without an approved spec.
+
+Off limits without my yes: deploying, real customer data, secrets, spending money, and weakening a test, a CI check or a branch rule. If a check looks wrong or you cannot reach something, stop and say what is blocking you instead of working around it.
 
 For several tasks: propose the threads first and wait for my yes. Run three at most, never two that touch the same files or both change the database schema. If one reports back without the output of the check, send it back.
 
