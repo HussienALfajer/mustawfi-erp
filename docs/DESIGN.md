@@ -23,7 +23,7 @@ These were seen in the competitors and are the reason people struggle there:
 - raw English errors such as "Attempted to divide by zero"
 - strong stripes and many competing colours behind numbers
 
-Never reuse a competitor's screen, icon or text. The images in `research/images/` are evidence for the study, not references for design.
+Never reuse a competitor's screen, icon or text. The images in `research/images/` (private repository) are evidence for the study, not references for design. See [decision D9](decisions.md).
 
 ## Before a screen is shown to the owner
 
