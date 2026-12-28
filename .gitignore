@@ -26,6 +26,7 @@ node_modules/
 Thumbs.db
 
 # This repository is public. The competitor study holds third-party material
-# and stays on the owner's computer; only our own market facts are published.
+# and has its own private repository; only our own market facts are published.
+/.research.git/
 /docs/research/*
 !/docs/research/syria-market-facts.md

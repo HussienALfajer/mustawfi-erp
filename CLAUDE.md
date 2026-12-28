@@ -16,7 +16,7 @@ The owner decides and approves but does not read code. Explain results, risks an
 | Writing code or tests, or calling something done | `docs/engineering/verification.md` |
 | How we work, which session or model, cloud and Projects | `docs/engineering/playbook.md`, `docs/engineering/cloud-and-projects.md` |
 
-The competitor study in `docs/research/` (all but `syria-market-facts.md`) exists only on the owner's computer, because this repository is public and the study holds third-party material. Never commit it. If you need it and it is missing, say so instead of guessing.
+The competitor study in `docs/research/` (all but `syria-market-facts.md`) is kept in the private repository `HussienALfajer/mustawfi-research` and in that folder on the owner's computer, because this repository is public and the study holds third-party material. Never commit it here. If you need it and it is missing, as in a cloud session, say so instead of guessing.
 
 To check whether a competitor has a feature, search the two `docs/research/*-feature-catalog.md` files; do not read them whole.
 
