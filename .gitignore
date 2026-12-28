@@ -1,0 +1,31 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Real or demo company data never belongs here
+*.bak
+*.mdf
+*.ldf
+*.dump
+*.sqlite
+*.sqlite3
+
+# Generated
+__pycache__/
+node_modules/
+*.log
+
+# System
+.DS_Store
+Thumbs.db
+
+# This repository is public. The competitor study holds third-party material
+# and stays on the owner's computer; only our own market facts are published.
+/docs/research/*
+!/docs/research/syria-market-facts.md

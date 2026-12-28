@@ -1,0 +1,7 @@
+# Same line endings on Windows and in the cloud; shell scripts break with CRLF
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jpg binary
+*.png binary
+*.pdf binary

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دليل العمل على المستوفي</title>
+<meta name="claude:search" content="دليل عربي لمالك مشروع المستوفي ERP يشرح طريقة بناء النظام مع Claude Code: أربع مراحل من القرارات إلى العمل السحابي، ورسائل جاهزة للنسخ، واختيار النموذج، وخطوات تجهيز السحابة وProjects. خلفية رمادية معدنية مع أسود وبرتقالي.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#eeeff1);--mute:light-dark(#4b4f55,#a9adb4);--line:light-dark(#c3c6cb,#34373c);--card:light-dark(#f7f7f8,#1e2023);--hot:light-dark(#b33200,#ff6a26);--fill:#ff4f00;--dark:light-dark(#111214,#08090a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(30px,4vw,58px);padding-inline:max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:600;line-height:1.4;margin:0;text-wrap:balance}
+h1{font-size:clamp(29px,4.2vw,46px);line-height:1.3;max-width:24ch}h2{font-size:clamp(22px,2.7vw,31px);margin-bottom:8px}h3{font-size:18px}
+p{margin:.5em 0;max-width:70ch}.mute{color:var(--mute)}a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:4px}
+bdi{unicode-bidi:isolate}code{font-family:Consolas,monospace;font-size:.92em;overflow-wrap:anywhere;unicode-bidi:isolate;direction:ltr}
+:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+.road{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.road li{background:var(--card);padding:18px 18px 20px;border-top:12px solid var(--line)}
+.road li.now{background:var(--dark);color:#fff;border-color:var(--fill)}.road li p{font-size:15.5px;line-height:1.65}.road li.now p{color:#d6d8dc}
+.road b{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:4px}.road .now b{color:#ff9a6b}
+nav{background:var(--dark)}nav{padding:4px max(5vw,16px)}nav .in{display:flex;flex-wrap:wrap;column-gap:26px}nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:15px}nav a:hover{text-decoration:underline}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 44px;margin-top:18px}
+ul,ol{padding-inline-start:22px;margin:8px 0}li{margin-block:7px}
+.k{background:var(--dark);color:#fff}.k .mute{color:#c2c5ca}
+.alt{background:var(--card)}
+.msg{border-top:1px solid var(--line);padding:16px 0 18px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:8px 26px;align-items:start}.msg:first-of-type{border-top:2px solid var(--ink);margin-top:20px}
+.msg p{margin:0}.msg h3+p{font-size:15px;color:var(--mute)}.msg blockquote{margin:0;max-width:64ch}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}button:hover{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:start;vertical-align:top;padding:11px 0 11px 20px;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink);font-weight:600}td:first-child{font-weight:600}
+.steps{list-style:none;padding:0;margin-top:20px}.steps li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:18px;border-top:1px solid #45484d;padding:13px 0;margin:0}.steps b{font-weight:600}.steps .you b:first-child{color:#ff9a6b}
+.now button{margin-top:10px;border-color:#fff;color:#fff}.now button:hover{background:#fff;color:#111214}.first{background:var(--dark);color:#fff;padding:20px 22px;margin-top:4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 26px;align-items:center}.first p{margin:0}.first p:first-child{grid-column:1/-1;color:#ff9a6b;font-size:15px}.first button,.k button{border-color:#fff;color:#fff}.first button:hover,.k button:hover{background:#fff;color:#111214}
+dl{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px}dt{font-weight:600}dd{margin:0}
+details{margin-top:22px;border-top:1px solid #45484d;padding-top:12px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:8px;font-weight:600}pre{direction:ltr;text-align:left;white-space:pre-wrap;font:14px/1.6 Consolas,monospace;background:#1e2023;color:#eeeff1;padding:16px;margin:10px 0}
+.no{color:var(--hot);font-weight:600}
+@media(max-width:860px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}.msg{grid-template-columns:minmax(0,1fr)}.msg button{justify-self:start}}
+@media(max-width:600px){.road,.two,dl,.first{grid-template-columns:minmax(0,1fr)}.first button{justify-self:start}.steps li{grid-template-columns:5em minmax(0,1fr);gap:10px}
+.stack thead{display:none}.stack tr{display:block;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:nth-child(n+2)::before{content:attr(data-l) ": ";color:var(--mute)}}
+</style></head><body>
+<header class="band"><div class="in">
+<h1>احسم أربعة قرارات أولًا، ثم ابنِ نسخة مصغّرة، ثم وزّع العمل على Projects</h1>
+<p>هذه طريقة العمل على المستوفي مع Claude Code. أنت تقرر ما تريده وتوافق عليه، و<bdi>Claude</bdi> يختار الطريقة ويثبت بالتجربة أن النتيجة صحيحة. كُتبت في 29 كانون الأول 2026.</p>
+<ol class="road">
+<li class="now"><b>نحن هنا</b><h3>القرارات</h3><p>أول مجال، ومكان عمل النظام، ونطاق النسخة الأولى، والتقنية. مناقشة معك في جلسة عادية.</p></li>
+<li><b>بعدها</b><h3>المستودع</h3><p>مستودع عام على GitHub، وتطبيق Claude عليه، وبيئة سحابية.</p></li>
+<li><b>ثم</b><h3>النسخة المصغّرة</h3><p>يبنيها Claude في جلسة سحابية واحدة: فاتورة واحدة تصل من الشاشة إلى قيد متوازن ثم إلى تقرير، مع الإنترنت ودونه، ومعها فحص آلي.</p></li>
+<li><b>أخيرًا</b><h3>Projects</h3><p>عدة مهام في السحابة معًا، لكل منها مواصفة وافقت عليها.</p></li>
+</ol>
+<div class="first"><p>خطوتك الآن: افتح جلسة جديدة في Claude Code على مجلد <bdi dir="ltr">mustawfi-erp</bdi>، والصق هذه الرسالة</p><p id="firstmsg"></p><button type="button" data-i="0">نسخ</button></div></div></header>
+<nav aria-label="أقسام الدليل"><div class="in"><a href="#cloud">السحابة وProjects</a><a href="#words">معنى الكلمات</a><a href="#feature">بناء ميزة</a><a href="#messages">رسائل جاهزة</a><a href="#model">النموذج</a><a href="#boris">منشور بوريس</a><a href="#setup">خطوات التجهيز</a><a href="#limits">ما لم يُفحص</a></div></nav>
+<main>
+<section class="band alt" id="cloud"><div class="in"><h2>رأيي: السحابة نعم بعد القرارات، وProjects بعد النسخة المصغّرة</h2>
+<p>فكرة Projects أن تعطي Claude هدفًا كبيرًا، فيقسمه إلى مهام تعمل معًا في السحابة، ولكل مهمة فرعها وطلب دمجها. وهي مفعّلة في حسابك.</p>
+<div class="two"><div><h3>لماذا تناسب المستوفي</h3><ul><li>النظام 38 وحدة، ويمكن توزيعها على مهام منفصلة.</li><li>العمل يستمر وحاسوبك مطفأ، وتتابعه من الهاتف.</li><li>لا يصل خطأ في السحابة إلى ملفات حاسوبك.</li></ul></div>
+<div><h3>لماذا لا نبدأ بـ<bdi>Projects</bdi> اليوم</h3><ul><li>لا يوجد كود بعد لنوزّعه. وأي خطأ في الأساس ستكرره كل المهام.</li><li>مهام Projects لا تقرأ قواعد المنع المحفوظة في المشروع. حمايتها الحقيقية فحص آلي وقواعد دمج على GitHub.</li><li>عدة مهام معًا تستهلك حصتك أسرع، وكلها تنتظر موافقتك.</li></ul></div></div>
+<p><strong>يبقى على حاسوبك دائمًا:</strong> الطباعة، ونسخة ويندوز، والميزان وقارئ الباركود ودرج النقود.</p></div></section>
+
+<section class="band" id="words"><div class="in"><h2>كلمات ستراها كثيرًا</h2><dl>
+<div><dt>المستودع</dt><dd>المكان الذي تُحفظ فيه ملفات المشروع وكل تاريخها على GitHub.</dd></div>
+<div><dt>الفرع</dt><dd>نسخة جانبية يعمل عليها Claude دون أن يمس النسخة الأساسية.</dd></div>
+<div><dt>طلب الدمج (Pull request)</dt><dd>صفحة على GitHub تعرض التعديل ونتيجة فحصه. لا يدخل التعديل النظام حتى تضغط Merge.</dd></div>
+<div><dt>الفحص الآلي</dt><dd>اختبارات تعمل وحدها مع كل تعديل، وتظهر خضراء إذا نجحت وحمراء إذا فشلت.</dd></div>
+<div><dt>الجهد (Effort)</dt><dd>مقدار التفكير قبل الجواب. تختاره مع النموذج من القائمة عند صندوق الرسالة.</dd></div>
+<div><dt>الوضع التلقائي (Auto)</dt><dd>يعمل Claude دون سؤالك عن كل خطوة، مع حارس يوقف الأوامر الخطرة. تختاره من قائمة الأوضاع عند صندوق الرسالة.</dd></div>
+</dl></div></section>
+
+<section class="band alt" id="feature"><div class="in"><h2>كيف تُبنى كل ميزة</h2>
+<ol><li><strong>تصف المشكلة بكلماتك.</strong> لا تحتاج إلى أي مصطلح تقني.</li>
+<li><strong>يسألك <bdi dir="ltr">/spec</bdi> سؤالًا سؤالًا</strong>، ثم يكتب مواصفة فيها أمثلة بأرقام حقيقية.</li>
+<li><strong>توافق على الأمثلة.</strong> هذه أهم لحظة لك: المثال الخاطئ يعني ميزة خاطئة.</li>
+<li><strong>تفتح جلسة جديدة للبناء.</strong> تُكتب الاختبارات من أمثلتك أولًا، ثم الكود.</li>
+<li><strong>يستعمل Claude البرنامج كما يستعمله المحاسب</strong>، ويعرض عليك الدليل: نتيجة الفحص وصور الشاشة.</li>
+<li><strong>مراجعة مستقلة، ثم تدمج أنت.</strong> ما يمس المال أو المخزون أو الصلاحيات يحتاج مراجعة ثانية وشرحًا بالعربية لما قد يخطئ وكيف يُلغى.</li></ol>
+<p class="mute">التعديل الذي تصفه في جملة واحدة لا يحتاج إلى مواصفة.</p></div></section>
+
+<section class="band" id="messages"><div class="in"><h2>رسائل جاهزة للنسخ</h2><p>اذكر ما تريده، ولماذا، وكيف تعرف أنه نجح. واترك الطريقة لـ<bdi>Claude</bdi>. الرسائل أمثلة: بدّل التفاصيل بما يناسبك.</p><div id="msgs"></div></div></section>
+
+<section class="band alt" id="model"><div class="in"><h2>Opus 5.6 بجهد متوسط يكفي لمعظم العمل</h2>
+<table class="stack"><thead><tr><th>العمل</th><th>النموذج</th><th>الجهد</th></tr></thead><tbody>
+<tr><td>المناقشة والمواصفات والميزات العادية</td><td data-l="النموذج">Opus 5.6</td><td data-l="الجهد">متوسط</td></tr>
+<tr><td>قواعد المال والمزامنة والصلاحيات، أو خطأ يتكرر</td><td data-l="النموذج">Opus 5.6</td><td data-l="الجهد">مرتفع</td></tr>
+<tr><td>تعديلات شكلية صغيرة متتابعة</td><td data-l="النموذج">Sonnet 5.6</td><td data-l="الجهد">متوسط</td></tr>
+<tr><td>اختيار التقنية وبنية النظام، أو عمل يستمر أيامًا دونك</td><td data-l="النموذج">ابدأ بـ<bdi>Opus 5.6</bdi>، ثم Fable 5.2 إذا لم يكفِ</td><td data-l="الجهد">مرتفع</td></tr></tbody></table>
+<p>إذا لم تعجبك النتيجة، فغيّر شيئًا واحدًا كل مرة وبهذا الترتيب: أعطه طريقة أوضح للتأكد، ثم ارفع الجهد درجة، ثم جرّب نموذجًا أقوى. وإذا فشل تصحيح الشيء نفسه مرتين، فابدأ جلسة جديدة برسالة أوضح.</p></div></section>
+
+<section class="band" id="boris"><div class="in"><h2>منشور بوريس: نأخذ معظمه، ونؤجل اثنتين، ونرفض واحدة</h2>
+<p>بوريس تشيرني هو منشئ Claude Code. يصف <a href="https://x.com/bcherny/status/2135821781680509089">في منشوره</a> عمله داخل Anthropic على برنامج كبير وناضج، وحوله مبرمجون يراجعون. مشروعك في بدايته، لذلك لا ينطبق عليه كل شيء كما هو.</p>
+<div class="two"><div><h3>نأخذها</h3><ul><li><strong>أعطه طريقة للتأكد من عمله.</strong> هذه أهم نصيحة لنظام محاسبة.</li><li>ابنِ في السحابة، واستعمل Projects بعد النسخة المصغّرة.</li><li>استعمل الوضع التلقائي (auto).</li><li>قل ما تريد، لا كيف يُنفَّذ.</li><li>اكتب مبادئ المنتج والتصميم والأمان في المشروع. تم ذلك.</li><li>صِله بالأدوات التي يحتاجها، وأولها GitHub.</li><li>اجعل Claude يراجع الكود ويتابع طلبات الدمج وحده، والدمج لك.</li><li>اطلب شرحًا على شكل صفحة عندما يكون الأمر معقدًا.</li><li>أعطه المهمة الصعبة كاملة بدل تقسيمها إلى خطوات، دون أن توسّع نطاق النسخة الأولى.</li></ul></div>
+<div><h3>نؤجلها أو نرفضها</h3><ul><li><strong>المهام الأسبوعية التلقائية:</strong> بعد وجود كود، ونبدأ باثنتين.</li><li><strong>تحسين الأداء بأرقام مستهدفة:</strong> بعد أول نسخة تعمل.</li><li><strong>الموافقة التلقائية على الدمج:</strong> <span class="no">لا نأخذها.</span> لا أحد غيرك في المشروع يلاحظ قاعدة محاسبية خاطئة.</li></ul></div></div></div></section>
+
+<section class="band k" id="setup"><div class="in"><h2>خطوات تجهيز السحابة بالترتيب</h2>
+<ol class="steps">
+<li><b>تم</b><span>إنشاء مستودع عام باسم <code>mustawfi-erp</code> على GitHub. كل ما يُرفع إليه يراه الجميع، لذلك بقيت دراسة المنافسين على حاسوبك.</span></li>
+<li class="you"><b>أنت</b><span>تقرر قبل أول كود: هل يبقى كود النظام عامًا؟ ما يُنشر يمكن لأي منافس نسخه ولا يمكن سحبه.</span></li>
+<li class="you"><b>أنت</b><span>تثبّت تطبيق Claude على GitHub لهذا المستودع وحده، من <a href="https://claude.ai/code">claude.ai/code</a>.</span></li>
+<li class="you"><b>أنت</b><span>تنشئ بيئة سحابية باسم <code>mustawfi</code>، وتختار الشبكة المحدودة (Limited)، وتفعّل السماح بمديري الحزم (package managers) لينزّل Claude ما يحتاجه البناء. لا تضع فيها أي كلمة سر أو مفتاح.</span></li>
+<li><b>Claude</b><span>يبني النسخة المصغّرة والفحص الآلي في جلسة سحابية واحدة، ثم تدمجها أنت.</span></li>
+<li class="you"><b>أنت</b><span>تحمي الفرع الرئيسي <bdi>main</bdi> من إعدادات المستودع: لا تعديل إلا بطلب دمج، والفحص الآلي ناجح، ومنع الدفع بالقوة (force push)، دون استثناء للمدير. يرشدك Claude شاشةً شاشة.</span></li>
+<li class="you"><b>أنت</b><span>تنشئ المشروع في Projects: تختار المستودع، وبيئة <bdi dir="ltr">mustawfi</bdi>، ونموذج Opus 5.6 بجهد متوسط للمنسق وللمهام. ثم تلصق التعليمات أدناه في خانة التعليمات.</span></li>
+<li><b>معًا</b><span>مهمة واحدة صغيرة أولًا. إذا أعجبتك النتيجة، فمهمتان أو ثلاث معًا.</span></li></ol>
+<details><summary>تعليمات Projects الجاهزة</summary><p>هي بالإنجليزية لأن Claude يقرؤها. تطلب منه أن يكلمك بالعربية، وألا يبني إلا من مواصفة وافقتَ عليها، وأن يثبت النتيجة، وألا يدمج أو ينشر أو ينفق مالًا دون موافقتك.</p><pre id="ins">This project builds Mustawfi ERP, an Arabic-first accounting system for Syrian companies, in the repository mustawfi-erp. Read CLAUDE.md first; it points to everything else.
+
+Talk to me in Arabic. I am the owner and I do not read code: explain results, risks and choices in plain words. Files in the repository stay in English; text that users see is Arabic.
+
+What to build comes from an approved file in docs/specs. If there is none, ask me to run /spec, unless the change fits in one sentence. Do not add features I did not ask for; list ideas at the end.
+
+You are done when scripts/check.sh passes, you have followed .claude/skills/verify/SKILL.md, and the pull request shows the output and screenshots. Follow the risk levels in docs/engineering/verification.md.
+
+Off limits without my yes: merging, deploying, real customer data, secrets, spending money, and weakening a test, a CI check or a branch rule. If a check looks wrong or you cannot reach something, stop and say what is blocking you instead of working around it.
+
+For several tasks: propose the threads first and wait for my yes. Run three at most, never two that touch the same files or both change the database schema. If one reports back without the output of the check, send it back.
+
+Never copy code, tables, texts or designs from Al-Ameen or Wakeed. Restaurants, cafes and FOX DROP are out of scope.</pre><button type="button" data-t="ins">نسخ التعليمات</button></details></div></section>
+
+<section class="band" id="limits"><div class="in"><h2>ما لم يُفحص بعد</h2>
+<ul><li>هذه الطريقة لم تُجرَّب على كود المستوفي، لأنه غير موجود. ستختبرها النسخة المصغّرة.</li><li>لا أعرف كم تستهلك عدة مهام من حصتك. نقيسه بعد أول مهمة.</li><li>مواصفات الفوترة الإلكترونية وقوانين الضريبة تحتاج جوابًا من الجهة الرسمية، والتعامل بالليرة وحدها يحتاج رأي محامٍ.</li><li>لم يُسأل أي محاسب سوري بعد. مقابلة خمسة إلى ثمانية منهم أفيد من أي بحث إضافي.</li></ul></div></section>
+</main>
+<script>{
+const M=[
+["حسم القرارات","الرسالة التالية الآن","اقرأ docs/decisions.md ثم احسم معي القرارات من O1 إلى O4. اسألني سؤالًا واحدًا كل مرة، ومع كل سؤال توصيتك وسببها بكلام بسيط، ثم سجّل ما أقرره. في O4 قارن خيارين أو ثلاثة بتجربة صغيرة قبل أن توصي."],
+["ميزة جديدة","قبل أي بناء","/spec أريد أن يسجل المحاسب دفعة بالليرة من زبون دينه بالدولار. اليوم يحسبها على الورق ويخطئ في السعر."],
+["بناء مواصفة","في جلسة جديدة. بدّل اسم الملف باسم مواصفتك","ابنِ المواصفة docs/specs/CUR-01-rates.md. لا يُعدّ العمل منتهيًا حتى تنجح كل أمثلتها وتريني صورًا من البرنامج وهو يعمل."],
+["إصلاح خطأ","أرفق صورة إن أمكن","رصيد الزبون في الكشف لا يطابق رصيده في البطاقة، والصورة مرفقة. ابحث عن السبب الأصلي وأصلحه، وأضف اختبارًا يمنع عودته. لا تغيّر شيئًا آخر."],
+["تصميم شاشة","عندما لا تعرف ما تريده بالضبط","أريد شاشة فاتورة مبيعات يُدخل المحاسب فيها عشرة أسطر دون الفأرة. اعرض عليّ ثلاثة اتجاهات مختلفة كصفحات أراها، ثم أختار."],
+["عدة مهام","داخل Projects","هذه ثلاث مواصفات وافقتُ عليها. اقترح توزيعها على مهام وانتظر موافقتي. لا تشغّل مهمتين تعدّلان الملفات نفسها."],
+["بعد مهمة صعبة","ليتحسن العمل القادم","ما الذي نقصك في هذه المهمة وكان سيوفر الوقت لو عرفته من البداية؟ اقترح أين نكتبه في المشروع."]];
+const show=s=>s.replace(/(\/spec(?= )|docs\/[\w.\/-]*\w)/g,'<bdi dir="ltr">$1</bdi>');
+document.getElementById('firstmsg').innerHTML=show(M[0][2]);
+document.getElementById('msgs').innerHTML=M.slice(1).map((m,i)=>`<div class="msg"><div><h3>${m[0]}</h3><p>${m[1]}</p></div><blockquote id="m${i+1}">${show(m[2])}</blockquote><button type="button" data-i="${i+1}" aria-label="نسخ رسالة: ${m[0]}">نسخ</button></div>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ const i=b.dataset.i,el=document.getElementById(b.dataset.t||(i==='0'?'firstmsg':'m'+i)),was=b.dataset.w||(b.dataset.w=b.textContent);
+ try{await navigator.clipboard.writeText(i?M[i][2]:el.textContent);b.textContent='نُسخت'}
+ catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='حددتها لك، انسخها'}
+ setTimeout(()=>b.textContent=was,2500)});
+}</script></body></html>

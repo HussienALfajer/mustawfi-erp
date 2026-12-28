@@ -1,11 +1,34 @@
 # Mustawfi ERP (المستوفي)
 
-Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). No code exists yet; the project is in the research stage.
+Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). No code exists yet. The stage is: settle the open decisions, then specify and build a first thin version.
 
-- Before proposing a feature, data model or screen, read `docs/research/README.md`, then `docs/research/comparison-and-requirements.md`. The requirements there are proposals until the owner approves them.
-- The full target scope is `docs/product/feature-list.md`: every wanted feature with a stable ID, no phases or priorities. Quote the IDs in specs and tasks.
-- Tax, currency, payroll or payment rules: read `docs/research/syria-market-facts.md` first and re-check the fact; the law was changing in 2026.
-- To check whether a competitor has a feature, search the two `*-feature-catalog.md` files; do not read them whole.
+The owner decides and approves but does not read code. Explain results, risks and choices in plain Arabic; keep files in the repository in English and text that users see in Arabic.
+
+## Read before you act
+
+| Before | Read |
+|---|---|
+| Choosing what to build, or how two goals weigh | `docs/PRODUCT.md`, `docs/decisions.md` |
+| A feature, data model or screen | `docs/research/comparison-and-requirements.md`, and the feature's lines in `docs/product/feature-list.md` with the nine rules at its top |
+| Any screen or print | `docs/DESIGN.md` |
+| Sign-in, permissions, company data, sync, secrets | `docs/SECURITY.md` |
+| Tax, currency, payroll or payments | `docs/research/syria-market-facts.md`; re-check the fact, the law was changing in 2026 |
+| Writing code or tests, or calling something done | `docs/engineering/verification.md` |
+| How we work, which session or model, cloud and Projects | `docs/engineering/playbook.md`, `docs/engineering/cloud-and-projects.md` |
+
+The competitor study in `docs/research/` (all but `syria-market-facts.md`) exists only on the owner's computer, because this repository is public and the study holds third-party material. Never commit it. If you need it and it is missing, say so instead of guessing.
+
+To check whether a competitor has a feature, search the two `docs/research/*-feature-catalog.md` files; do not read them whole.
+
+## Rules
+
+- Requirements R1 to R20, the feature list and anything marked "proposal" are not approved. Ask before treating one as settled, and record the owner's decision in `docs/decisions.md`.
+- Build from an approved spec in `docs/specs/` (`/spec` writes it). A change that fits in one sentence needs none.
+- Quote feature IDs in specs, commits and pull requests. IDs are never reused.
+- `docs/product/feature-list.md` and `features.html` are generated: edit `docs/product/source/features.txt`, then run `python docs/product/source/build.py`.
+- Money is an exact decimal everywhere, never a floating-point number, and posted documents are reversed, never erased. Customers' books depend on it.
 - Out of scope by owner decision (2026-12-28): restaurants and cafes (anything with tables or orders prepared for a guest), and any link to FOX DROP. Do not propose them again. `docs/handoff/` holds the removed features and is not part of the scope.
 - Work only inside this folder. Never open, analyse or reuse another project on drive D unless the owner asks for it by name.
 - Clean room: never copy code, table structures, texts or designs from either competitor.
+- The repository is public: everything in a commit, a pull request or a CI log can be read by anyone and cannot be taken back. Never put real customer data, credentials, vendor files or the owner's personal details in it, in a test or in a cloud session.
+- Work on a branch and open a pull request; the owner merges. Commands that destroy work are blocked in `.claude/settings.json`: if one is really needed, ask the owner to run it.
