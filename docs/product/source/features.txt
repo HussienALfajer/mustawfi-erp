@@ -1,0 +1,621 @@
+## CUR | العملات وسعر الصرف | Currencies and exchange rates | قلب النظام في سوق يتعامل بعدة عملات وأسعار صرف متغيرة
+مبلغ أصلي محفوظ في كل سطر | المبلغ وعملته وسعر صرفه ومعادله، كما أُدخلت تمامًا | Every entry line stores original amount, currency, rate and base amount as exact decimals | W
+زبون واحد بأرصدة بعدة عملات | رصيد مستقل لكل عملة، وكشف منفصل أو موحد | One party card holds independent balances per currency, with per-currency and combined statements | N
+عدد غير محدود من العملات | ليرة سورية ودولار ويورو وليرة تركية وغيرها، بخانات عشرية لكل عملة | Unlimited currencies, each with its own decimals, sub-unit name and rounding rule | A,W
+أنواع متعددة لسعر الصرف | رسمي وسوق ونشرة داخلية وسعر خاص بزبون أو مورد | Several rate types per currency pair: official, market, internal, per-party | N
+سعران للشراء والمبيع | يختار النظام السعر المناسب حسب نوع العملية | Buy and sell rates; the system picks by operation type | W
+نشرة أسعار يومية وساعية | سجل كامل لمن غيّر السعر ومتى | Rate bulletin with effective time, full history and author of each change | A,W
+تنبيه السعر القديم أو الشاذ | يحذّر قبل الحفظ إن مضى على السعر وقت أو اختلف كثيرًا | Warn before saving when the rate is stale or far from the last one | N
+جلب سعر الصرف من مصدر تختاره | اقتراح للسعر، ولا يُعتمد إلا بموافقتك | Fetch rates from a chosen source as a suggestion that needs approval | N
+مواد مسعّرة بالدولار وفواتير بالليرة | السعر المرجعي داخلي، والفاتورة والملصق بالليرة حصرًا | Items keep an internal foreign reference price while invoices and labels print in SYP only | N
+وضع الالتزام بالليرة | يمنع أي سعر أو فاتورة أو قبض بعملة أجنبية داخل السوق، ويستثني الاستيراد والتصدير | Pound-only compliance mode by date: blocks foreign prices, invoices, receipts and payments in domestic trade; configurable exceptions for import and export | N
+إعادة تسعير جماعية عند تغير الصرف | معاينة الفروق ثم اعتماد، مع تقريب ذكي وتراجع | Bulk repricing on rate change with preview, rounding rules, approval and undo | N
+فاتورة بعملة ودفع بعملة أخرى | حيث يسمح القانون: يحسب المتبقي ويسجل فرق الصرف وحده | Where the law allows: invoice in one currency, pay in several; residual and exchange difference are computed | A,W
+فروقات الصرف المحققة وغير المحققة | احتساب آلي بنهاية الفترة، وقيد مقترح وقيد عكسي | Realised and unrealised FX revaluation with proposed entry and automatic reversal | a,w
+حسابان منفصلان لربح الصرف وخسارته | كل منهما في حساب خاص، مع تقرير يفسر مصدر كل فرق | Separate gain and loss accounts, with a report explaining each difference | A
+تحويل الدفاتر من الليرة القديمة | قسمة مبالغ الليرة القديمة على 100 عند استيراد ملف قديم، بمعاينة وتقرير فروق | Convert old-pound amounts at 100:1 when importing legacy books or years; never touches quantities or other currencies | N
+مقارنة السنوات بعد حذف الصفرين | تقارير 2025 وما قبلها تظهر بالليرة الجديدة تلقائيًا | Historical years are restated in new pounds in comparison reports | N
+ميزان وأستاذ بالعملات | حركة كل حساب ورصيده بكل عملة | Currency trial balance and currency ledger | A,W
+القوائم المالية بعملة ثانية | عرض النتائج بالليرة والدولار جنبًا إلى جنب | Present statements in a second currency next to the base one | A
+القوة الشرائية ورأس المال بالدولار | هل ربحت فعلًا بعد تغير الصرف؟ | Real profit view: capital and profit measured in a reference currency over time | N
+التقريب النقدي | تقريب المتبقي إلى أقرب فئة متداولة، والفرق في حساب واضح | Cash rounding to the nearest circulating note, difference posted to a named account | A
+
+## ACC | المحاسبة العامة | General accounting | دفاتر صحيحة لا تقبل قيدًا مختلًا
+دليل حسابات سوري جاهز | قوالب للتجارة والخدمات والتصنيع والمقاولات والصرافة | Ready Syrian charts of accounts per activity | A,w
+شجرة حسابات بلا حد للمستويات | سحب ونقل ودمج وإعادة ترميز مع حفظ الحركة | Unlimited tree with move, merge and recode that preserves history | A,W
+حسابات تجميعية وتوزيعية | حساب يجمع أرصدة عدة حسابات، وحساب يوزع المبلغ عليها بنسب | Collective accounts and distribution accounts with percentages | A,w
+قيد يومية متعدد العملات | يرفض أي قيد غير متوازن حتى بأصغر كسر | Multi-currency journal entry requiring exact balance | A,W
+قيود متكررة ومجدولة | الإيجار والاشتراكات والاستحقاقات تتولد وحدها | Recurring and scheduled entries | N
+قوالب قيود جاهزة | قيد محفوظ يُعاد استخدامه بضغطة | Reusable entry templates | N
+مصاريف وإيرادات مقدمة ومستحقة | توزيع المبلغ على أشهره آليًا | Prepaid, accrued and deferred amounts spread over periods automatically | A
+قيد عكسي بدل الحذف | المستند المرحّل لا يُمحى، بل يُلغى بمستند معاكس يظهر أثره | Posted documents are reversed, never erased | w
+سنوات متصلة في قاعدة واحدة | لا ملف جديد كل سنة، والتقارير تعبر السنوات | Continuous years in one database; reports span years | W
+إقفال سنوي بضغطة | قيد إقفال ونقل أرباح، ويمكن إعادة الفتح بصلاحية | One-click year close with retained earnings; reopening needs permission | A,W
+قفل الفترات | قفل شهر أو قسم أو نوع مستند، مع استثناءات مسجلة | Period locks by month, module or document type with logged exceptions | A,W
+توزيع المصروف على أكثر من جهة | الفرع والمشروع والسيارة والموظف على السطر نفسه (مراكز الكلفة) | Multi-dimensional cost centres on each line | A,W
+مراكز ربحية | نتيجة أعمال كل فرع أو نشاط كأنه شركة | Profit centres with their own results | A
+مطابقة حساب | توقيع رصيد الزبون أو المورد حتى تاريخ معين | Account reconciliation to a date, with signed confirmation | A,W
+نقل حركة حساب إلى آخر | مع معاينة وأثر مسجل | Move account activity to another account with preview and log | A,W
+أرصدة افتتاحية بمعالج | حسابات وذمم ومواد وشيكات وأصول في خطوات واضحة | Guided opening balances for accounts, parties, stock, cheques, assets | A,W
+دفتر اليومية والأستاذ | مع الدخول إلى المستند الأصلي، وتعديله قبل الترحيل فقط | Journal and ledger with drill-down to the source document; editing only before posting | A,W
+حسابات افتراضية مرنة | حسب المستخدم والفرع ونوع المستند ومجموعة المواد | Default accounts by user, branch, document type and item group | A,W
+تجميع عدة شركات | قوائم موحدة مع استبعاد العمليات بين الشركات | Multi-company consolidation with intercompany elimination | N
+حسابات الشركاء | رأس مال وحصص ومسحوبات وتوزيع أرباح لكل شريك | Partner capital, shares, drawings and profit distribution | a
+حساب الزكاة | تقدير وعاء الزكاة من الأرصدة بطريقة تختارها | Optional zakat estimate from balances using a chosen method | N
+ديون معدومة ومخصص الديون المشكوك فيها | شطب الدين بموافقة، ومخصص يُحسب من أعمار الذمم | Bad-debt write-off with approval and doubtful-debt provision from ageing | a
+نسب الشركاء بتاريخ وقسم | نسبة ربح ونسبة خسارة مستقلتان، بتاريخ بدء، أو لكل قسم وحده | Partner profit share and separate loss share, each with a start date, for the company or per department | N
+
+## VCH | السندات والصندوق | Vouchers and cash | كل ليرة تدخل أو تخرج لها أثر ومسؤول
+سند قبض ودفع | متعدد الأسطر والعملات وطرق الدفع | Receipt and payment vouchers with several lines, currencies and methods | A,W
+سند يومية وسند قيد | أنماط تصممها أنت: الحقول والحسابات والطباعة | Configurable voucher types: fields, locked accounts, print layout | A,W
+حسم ممنوح ومكتسب داخل السند | يُسجل مع القبض في خطوة واحدة | Discounts given and taken inside the voucher | W
+توزيع القبض على الفواتير | آليًا من الأقدم أو يدويًا | Allocate receipts to invoices automatically or by hand | A,W
+عدة صناديق لكل فرع ومستخدم | رصيد لحظي بكل عملة | Several cash boxes per branch and user with live balance per currency | A,W
+جرد الصندوق بالفئات | عدّ الأوراق النقدية وتسجيل العجز أو الزيادة | Cash count by banknote denomination, posting shortage or overage | a,w
+مناقلة بين الصناديق | لا تكتمل إلا بتأكيد المستلم | Transfer between boxes confirmed by the receiver | N
+سلف وعهد نقدية | عهدة موظف تُصفّى بفواتير مصاريف | Petty cash and employee advances settled with expense receipts | N
+مصاريف سريعة من الهاتف | صورة الإيصال والبند والمبلغ في 10 ثوانٍ | Fast expense capture on the phone with photo | w
+طلبات صرف بموافقة | طلب ثم موافقة ثم دفع | Payment requests with approval before payment | a
+سند بتوقيع إلكتروني | المستلم يوقع على الشاشة ويصله السند | On-screen signature on vouchers, copy sent to the party | A
+أرقام مستندات مضبوطة | تسلسل مستقل لكل فرع وسنة ونوع | Numbering per branch, type and year | A,W
+كشف حركة الصندوق اليومي | رصيد أول وآخر المدة ومطابقة العدّ | Daily cash report with opening, closing and count match | A,W
+توقع السيولة | ما سيدخل ويخرج في الأسابيع القادمة | Cash forecast from due invoices, cheques, orders and payroll | A
+مسؤول لكل صندوق | يُسأل عن العجز، ويُوقَّع محضر تسليم عند تغييره | One named keeper per cash box, answerable for shortages, with a signed handover record on change | N
+حد أعلى لكل صندوق وعملة | تنبيه لنقل الفائض إلى الصندوق الرئيسي أو البنك | Maximum balance per cash box and currency, with an alert to move the surplus to the main box or bank | N
+
+## BNK | البنوك والشيكات والمحافظ | Banks, cheques and wallets | الشيك والمحفظة والبنك في مكان واحد
+شيكات واردة وصادرة | دورة كاملة: استلام وإيداع وتحصيل وتظهير ورفض وإعادة | Full cheque lifecycle: receive, deposit, collect, endorse, bounce, return | A,W
+كمبيالات وسندات أمانة | بتواريخ استحقاق وتنبيهات | Promissory notes and trust receipts with due dates | A
+محفظة شيكات بالاستحقاق | تقويم وتنبيه قبل الموعد | Cheque portfolio calendar with reminders | A,W
+طباعة الشيك | على نموذج البنك مباشرة | Print cheques on bank stationery | A
+صورة الشيك | تصوير الوجهين وربطهما بالسند | Cheque images attached to the record | A,W
+حسابات بنكية متعددة | بكل عملة مع رسوم وعمولات | Bank accounts per currency with fees and charges | A,W
+مطابقة كشف البنك | استيراد الكشف ومطابقة تلقائية للحركات | Bank statement import and automatic matching | N
+مدفوعات المحافظ | شام كاش وسيريتل كاش وغيرها كطريقة دفع برقم العملية | Wallets such as Sham Cash and Syriatel Cash as payment methods with transaction number | N
+مطابقة مدفوعات المحافظ | مقارنة كشف المحفظة بالمبيعات وكشف العمليات الوهمية | Match wallet statement with sales; flag missing or duplicated transaction numbers | N
+بطاقات مصرفية وأجهزة دفع | تسجيل العمولة وموعد التسوية | Card terminals with commission and settlement tracking | A
+رمز دفع على الفاتورة | QR يدفع منه الزبون إن سمح مزود الخدمة | Payment QR on the invoice where the provider supports it | N
+اعتمادات وكفالات بنكية | فتح ومتابعة وتوزيع مصاريفها | Letters of credit and guarantees with expense allocation | a
+
+## FIN | القوائم المالية والموازنات | Financial statements and budgets | أرقام يفهمها صاحب العمل ويقبلها المدقق
+ميزان المراجعة | بالمجاميع والأرصدة والمستويات، شهري وسنوي ومصنف | Trial balance by totals, balances, level, month, year and classification | A,W
+قائمة الدخل | بالشهر والفرع ومركز الكلفة ومقارنة الفترات | Income statement by month, branch, cost centre with comparison | A,W
+المركز المالي | مع نسب التغير والدخول إلى التفاصيل | Balance sheet with variance and drill-down | A,W
+التدفقات النقدية | مباشرة وغير مباشرة | Cash flow, direct and indirect | A,W
+التغير في حقوق الملكية | لكل شريك | Statement of changes in equity | A,W
+المتاجرة والتشغيل | بالشكل المعتاد محليًا | Trading and operating accounts in the local layout | A
+إيضاحات ومصمم للقوائم | رتّب البنود وسمّها كما تريد | Statement designer with custom lines, groups and notes | A
+موازنات تقديرية | حسب الحساب والمركز والشهر، مع تنبيه التجاوز | Budgets by account, centre and month with overrun alerts | A,W
+النسب المالية | سيولة وربحية ودوران، مع شرح بسيط لكل نسبة | Ratios with a plain explanation of each | A,W
+تحليل التعادل والربحية | كم تبيع لتغطي مصاريفك؟ | Break-even and margin analysis | N
+ملف جاهز للمدقق | كل القوائم والدفاتر والمرفقات في حزمة واحدة | Auditor pack: statements, ledgers and attachments in one export | N
+حجز من الموازنة | يُحجز المبلغ قبل صرفه، ويُمنع التجاوز | Budget reservations deducted by vouchers, with overrun block | W
+حركة النقد حسب الحساب المقابل | من أين جاء النقد وأين ذهب | Cash movement by contra account | A
+أثر تغيير التصنيف | ترى أثر نقل حساب إلى مجموعة أخرى قبل أن تعتمده | Show how reclassifying an account changes the statements | A
+
+## PTY | الزبائن والموردون والديون | Customers, suppliers and debts | من عليه؟ من له؟ ومتى يدفع؟
+بطاقة موحدة | زبون ومورد في آن واحد، مع عناوين وهواتف وأشخاص | One card can be both customer and supplier, with several contacts and addresses | A
+كشف حساب مفصل ومبسط | مع مواد الفواتير، وعبر السنوات، وبعدة عملات | Detailed and simple statements, with invoice items, across years and currencies | A,W
+مشاركة الكشف برابط أو PDF | يفتحه الزبون من هاتفه دون حساب | Share statements by secure link or PDF, no login needed | a
+أعمار الذمم | مدينة ودائنة بفترات تختارها | Aged receivables and payables with custom buckets | A
+حد ائتمان ذكي | مبلغ ومدة، مع تحذير أو منع أو طلب موافقة | Credit limit by amount and days: warn, block or request approval | A,w
+حجب الزبون المتعثر | يمنع البيع الآجل ويسمح بالقبض | Block party from credit sales while still allowing receipts | A
+دفتر ديون للمحل الصغير | اسم ومبلغ وهاتف، دون تعقيد محاسبي | Simple debt notebook for small shops that posts correctly behind the scenes | N
+تذكير بالدفع | رسالة مهذبة بموعد تحدده، مع رصيد محدث | Scheduled payment reminders with current balance | A
+وعود الدفع | موعد وعد الزبون، ومتابعة من أخلف | Promise-to-pay tracking and follow-up list | N
+قائمة التحصيل اليومية | من يزوره المحصل اليوم، ومسار الزيارة | Daily collection list with route for collectors | N
+تقييم الزبون | انتظام الدفع والربحية وحجم التعامل | Customer score from payment behaviour, margin and volume | N
+مقاصة بين الذمم | تسوية دين زبون بمستحقات مورد أو طرف ثالث | Offset balances between parties, including third-party settlement | N
+أسعار وحسومات خاصة | لكل زبون أو مجموعة | Special prices and discounts per party or group | A,W
+تصنيف ومناطق | مجموعات ومدن وخطوط ومندوب مسؤول | Groups, regions, routes and assigned representative | A,w
+زبائن جدد ومتوقفون | من توقف عن الشراء ومنذ متى | New, active and lapsed customers | A
+مناسبات خاصة | تذكير بمناسبات الزبائن المهمة | Special occasions reminders | A
+بوابة الزبون والمورد | يرى فواتيره ورصيده ويطلب ويرسل إثبات الدفع | Portal for customers and suppliers: invoices, balance, orders, proof of payment | w
+كشف البطاقات المكررة | يقترح دمج الأسماء المتشابهة | Detect and merge duplicate parties | w
+نسبة التحصيل وأيامه | لكل زبون ومندوب | Collection rate and average days per customer and rep | A
+سقف دين واحد لكل العملات | يحسب أرصدة الزبون كلها بعملة تختارها، دون أن يدمجها | One credit limit measured across all of a party's currency balances at a chosen rate, without merging the balances | N
+
+## INS | البيع بالتقسيط | Instalments | للكهربائيات والموبايل والمفروشات والسيارات
+عقد تقسيط | دفعة أولى وعدد أقساط وفترات ونسبة أو مبلغ زيادة | Instalment contract with down payment, schedule and mark-up | a,W
+جدول أقساط مرن | تأجيل أو دمج أو سداد مبكر بحسم | Reschedule, merge or settle early with discount | N
+قسط بعملة مرجعية | يُحسب بالليرة وفق الاتفاق المسجل في العقد | Instalment linked to a reference currency as agreed in the contract, collected in SYP | N
+كفلاء ووثائق | بيانات الكفيل وصور الهوية والعقد | Guarantors and documents | N
+متابعة المتأخرين | قائمة وتذكير وحساب التأخير | Overdue list and reminders | W
+طباعة العقد وإيصالات الأقساط | بنموذج شركتك | Print contracts and instalment receipts | W
+أرباح التقسيط | موزعة على مدة العقد | Instalment profit recognised over the contract | N
+
+## ITM | المواد والأسعار | Items and pricing | بطاقة مادة تناسب البقالة والصيدلية ومواد البناء
+شجرة مجموعات ومواد | رموز آلية وبحث فوري بالاسم أو الباركود | Item and group tree with automatic codes and instant search | A,W
+وحدات غير محدودة | كرتونة وعلبة وقطعة، بمعادلات ثابتة أو متغيرة | Unlimited units with fixed or variable conversion | W
+باركود متعدد | لكل وحدة ومورد، مع توليد باركود | Several barcodes per unit, with generation | A,W
+باركود الميزان | يقرأ الوزن والسعر من ملصق الميزان | Scale barcodes with embedded weight or price | A,W
+مقاسات وألوان | مصفوفة إدخال سريعة للألبسة والأحذية | Variants matrix for size, colour and other attributes | A
+أرقام تسلسلية وIMEI | تتبع كل قطعة من الشراء إلى الكفالة | Serial and IMEI tracking from purchase to warranty | A
+دفعات وتواريخ صلاحية | صرف الأقرب انتهاءً أولًا | Batches and expiry with first-expired-first-out | A,W
+مواد بديلة ومتوافقة | للأدوية وقطع السيارات | Substitutes and compatible items | A
+مواد مجمعة وعروض مركبة | مكونات تُصرف من المستودع عند البيع | Kits and bundles that consume components | A
+خدمات ومواد غير مخزنية | بلا أثر على المستودع | Services and non-stock items | A
+مستويات أسعار غير محدودة | جملة ونصف جملة ومفرق ومستهلك وموزع | Unlimited price levels per unit | A,W
+قوائم أسعار بتواريخ | قائمة لكل فئة زبائن أو فرع أو موسم | Dated price lists per customer class, branch or season | A,W
+تسعير بنسبة ربح | السعر يتحدث حين تتغير الكلفة أو الصرف | Price from cost plus margin, updated when cost or rate changes | A
+حد أدنى للسعر والربح | يمنع البيع بخسارة إلا بموافقة | Minimum price and margin guard with approval | A,w
+تعديل جماعي للمواد والأسعار | مثل إكسل، مع معاينة وتراجع | Spreadsheet-like bulk edit with preview and undo | A
+سجل تغير الأسعار والكلفة | رسم بياني لكل مادة | Price and cost history with chart | A,W
+صور ووصف ومواصفات | تصلح للمتجر والكتالوج | Images, descriptions and custom attributes | A,W
+كتالوج وعروض أسعار بصور | PDF أو رابط يُرسل للزبائن | Shareable picture catalogue and price list | N
+مكتبة مواد جاهزة | منتجات شائعة بباركودها لتوفير الإدخال | Shared library of common local products with barcodes | N
+تقارير الأرقام التسلسلية | الناقص والسالب وربح كل رقم | Serial reports: missing, negative, count and profit per serial | A
+منع بيع المنتهي | بصلاحية خاصة عند الضرورة | Block selling expired stock unless specially permitted | A,W
+ماركات وموديلات متفرعة | شجرة مستقلة عن الأقسام: الماركة ثم السلسلة ثم الموديل | Brand tree independent of item groups: brand, series, model | N
+خصائص تنتقل من القسم إلى فروعه | تُعرّفها مرة واحدة، فتظهر في كل مادة تحته | Attributes defined once on a group and inherited by its subgroups and items | a
+رفع صور جماعي بالباركود | كل صورة تذهب إلى مادتها حسب اسم الملف | Bulk image upload matched to items by barcode in the file name | a,w
+سعر ينخفض حسب الكمية | شرائح لكل مادة أو قسم أو فئة زبائن | Quantity price tiers per item, group or customer class | A
+
+## STK | المستودعات والجرد | Warehouses and stock | أين البضاعة؟ وكم كلفتها فعلًا؟
+مستودعات متعددة المستويات | مستودع وقسم ورف وموقع | Warehouses with zones, shelves and bins | a,w
+كلفة وسطية تصحح نفسها | الشراء بتاريخ قديم يعيد احتساب ما بعده وقيوده | Moving average that recalculates later costs and entries after back-dated documents | a
+طرق كلفة متعددة | وسطي، أول بأول، وكلفة الدفعة أو الرقم التسلسلي | Costing methods: average, FIFO, batch or serial actual cost | A
+كلفة بعملة مرجعية | تعرف ربحك الحقيقي رغم تغير الصرف | Parallel cost in a reference currency for real margins | N
+مناقلات مع طلب واستلام | الكمية في الطريق ظاهرة حتى يؤكد المستلم | Transfers with request, shipment, in-transit stock and receipt | A,W
+جرد من الهاتف | مسح باركود، عدة عدّادين، دون إيقاف البيع | Mobile stock count with barcode, several counters, no sales stop | a
+جرد جزئي دوري | كل يوم مجموعة صغيرة بدل إغلاق المحل | Cycle counting plan | N
+تسويات بأسبابها | تلف وضياع وهدية واستهلاك داخلي | Stock adjustments with reason codes | A,w
+حجز الكميات | للطلبيات والأقساط والتصنيع | Quantity reservation for orders, instalment contracts and production | A,W
+حدود طلب ذكية | حد أدنى وأعلى ونقطة طلب حسب سرعة البيع | Min, max and reorder point computed from sales speed | A,w
+منع السالب أو السماح به | حسب المستودع والمستخدم، مع قائمة تصحيح | Negative stock policy per warehouse and user, with a correction list | A,W
+بضاعة الأمانة | لديك لغيرك أو لك عند غيرك | Consignment stock, inbound and outbound | A
+مواد راكدة وقريبة الانتهاء | مع اقتراح عرض أو نقل | Slow-moving and near-expiry items with suggested action | A,W
+أوزان وطرود وقوائم تعبئة | كراتين وحاويات | Packages, containers and packing lists | A
+تحضير الطلبات | قائمة سحب مرتبة حسب الرفوف | Pick, pack and ship lists ordered by shelf | A
+جرد حتى تاريخ | كمية وقيمة في أي يوم مضى | Stock quantity and value as of any past date | A,W
+تغيرات الكلفة مفسرة | لماذا تغيرت كلفة هذه المادة؟ | Cost explanation: every document that changed an item's cost | N
+تقارير حركة المادة | حسب الزبون والمستودع والسعر والوحدة والدفعة | Movement by customer, warehouse, price, unit and batch | A,W
+نقل حركة مادة أو مستودع | دمج بطاقة مكررة أو تصحيح مستودع خاطئ | Move all activity from one item or warehouse to another, with preview and log | A,W
+تعويض مبيعات المستودع | مناقلة تتولد مما بيع اليوم | Generate a replenishment transfer from what a sales warehouse sold | A
+تجميع طلبات الفروع | كل الطلبات في قائمة واحدة، وتختار المستودع الذي يلبي كلًا منها | Pool branch and sales requests and choose the supplying warehouse | W
+إعادة تسعير فواتير سابقة | غير المقفلة وغير المرسلة ضريبيًا فقط، بمعاينة وموافقة وقيود جديدة | Bulk repricing of past bills that are neither locked nor sent to the tax authority; preview, approval, entries regenerated | A
+كلفة شهرية ثابتة | كلفة واحدة لكل مادة عن الشهر، فلا يتغير ربح شهر مقفل | Fixed monthly weighted average cost stored per item | A
+أعمار البضاعة | منذ متى وهي في المستودع | Stock ageing by days in warehouse | A
+تفكيك وإعادة تعبئة | كيس كبير يصبح عبوات صغيرة، مع توزيع كلفته | Disassemble or repack an item into others with cost split | A
+
+## SAL | المبيعات | Sales | من عرض السعر إلى التحصيل
+عرض سعر | بصور وشروط ومدة صلاحية، ويتحول إلى فاتورة | Quotations with images, terms and expiry, convertible to order or invoice | A
+طلبية بيع بمراحل | تسليم جزئي وكميات متبقية ومواعيد | Sales orders with stages, partial delivery and back-orders | A,W
+فاتورة بلوحة المفاتيح | عشرة أسطر دون لمس الفأرة | Keyboard-first invoice entry | A
+معلومات لحظية عند الإدخال | رصيد الزبون وآخر سعر له والكمية والكلفة حسب صلاحيتك | Live balance, last price, stock and cost while typing, subject to permission | A,W
+أنماط فواتير قابلة للضبط | بمعالج مبسط، لا بمئات الخيارات | Configurable document types through a guided setup | A,W
+حسم وإضافة على السطر والفاتورة | نسبة أو مبلغ، مع حد لكل مستخدم | Line and document discounts and charges, limited per user | A,W
+هدايا وكميات مجانية | تظهر كلفتها في التقارير | Free quantities with visible cost | A
+مرتجع مرتبط بفاتورته | بسعرها وكلفتها، ويمنع إرجاع أكثر من المباع | Returns linked to the original invoice, price and cost | A,W
+إشعار دائن ومدين | فردي أو جماعي | Credit and debit notes, single or bulk | A
+دفعات متعددة على الفاتورة | نقد وشيك ومحفظة وآجل معًا | Split payment across cash, cheque, wallet and credit | A,W
+شروط دفع | استحقاق وحسم تعجيل الدفع | Payment terms with early-payment discount | A
+فواتير متكررة | اشتراكات وصيانة دورية وإيجارات | Recurring invoices and subscriptions | N
+دمج ونسخ وتجزئة المستندات | مع بقاء الربط بينها | Merge, copy and split documents with links kept | A
+إشعار تسليم | مستقل عن الفاتورة، بتوقيع المستلم | Delivery notes separate from invoices, with receiver signature | a
+سلسلة المستندات | العرض والطلبية والتسليم والفاتورة والدفعة في مسار واحد | Visual document chain from quote to payment | A,w
+أرباح الفاتورة | قبل الحفظ وبعده لمن يملك الصلاحية | Invoice margin before and after saving, permission-based | A,W
+أسباب خسارة البيع | سعر أو نفاد أو منافس | Lost-sale reasons and unmet demand | A,w
+مسودات وحفظ تلقائي | بعد انقطاع الكهرباء تعود الفاتورة كما كانت عند آخر حفظ تلقائي | Drafts and autosave every few seconds; after a power cut the bill returns as of the last autosave | w
+بيع بضاعة لم تصل | حجز من شحنة قادمة | Pre-sale against incoming shipments | N
+
+## PUR | المشتريات والاستيراد | Purchasing and import | الكلفة الحقيقية حتى باب المستودع
+طلب شراء داخلي بموافقة | من القسم إلى الإدارة | Internal purchase requisition with approval | A,w
+طلب عروض ومقارنة الموردين | السعر والمدة وشروط الدفع في جدول واحد | Request for quotation and supplier comparison | a
+أمر شراء بمراحل | استلام جزئي ومتابعة التأخر | Purchase orders with partial receipt and delay tracking | A,W
+استلام قبل الفاتورة | البضاعة تدخل والفاتورة تأتي لاحقًا | Goods receipt before the supplier invoice | N
+مطابقة الأمر والاستلام والفاتورة | كشف فرق الكمية والسعر | Three-way matching of order, receipt and invoice | N
+ملف الاستيراد | شحنة وحاوية وبيان جمركي ووثائق ومواعيد | Import file: shipment, container, customs declaration, documents, dates | N
+توزيع كلفة الاستيراد | شحن وجمارك وتخليص وتأمين، حسب القيمة أو الوزن أو الحجم | Landed cost allocation by value, weight, volume or quantity | A
+رسوم جمركية قابلة للضبط | حسب البند والوحدة، وتتبع التعرفة النافذة | Configurable customs tariff per item with effective dates | N
+مصاريف لاحقة على الشحنة | تصحح الكلفة وما بيع منها | Late charges correct cost of remaining and already sold stock | N
+مرتجع مشتريات | مرتبط بفاتورة المورد ودفعته | Purchase returns linked to invoice and batch | A,W
+اقتراح الشراء | ماذا تطلب، وكم، ومن أي مورد | Purchase suggestions from stock, sales speed and lead time | A
+تقييم الموردين والعينات | جودة والتزام وسعر | Supplier rating and sample testing | A
+تنبيه ارتفاع سعر المورد | مقارنة بآخر شراء وبموردين آخرين | Alert when purchase price rises versus history and other suppliers | A
+مشتريات من موردين بلا فاتورة | سند بسيط ببيانات البائع | Purchases from unregistered sellers with a simple record | N
+عقد الوكالة الحصرية | مدته ومناطقه وأهدافه، مع تنبيه قبل التجديد | Exclusive agency contract: term, territory, targets, renewal alert | N
+تقرير للشركة الأم | المبيعات والمخزون والطلب المتوقع، دون كشف أرباحك | Report for the represented company: sales, stock and expected orders, without exposing margins | N
+ربح كل شحنة | كلفتها الكاملة وما بيع منها وما بقي | Profit per import shipment: full cost, sold part, remaining part | N
+مطالبة المورد بالنقص والتالف | فرق الاستلام بالصور، ومتابعة التعويض حتى يصل | Supplier claim for short or damaged goods: receipt difference, photos, follow-up until compensated | N
+
+## PRM | العروض والولاء والعمولات | Promotions, loyalty and commissions | حوافز محسوبة لا تأكل الربح
+عروض بأنواعها | حسم وكمية مجانية وسلة وساعات محددة | Promotions: discount, buy-X-get-Y, basket, time window | A
+محاكاة ربح العرض | كم سيكلفك قبل أن تطلقه | Simulate promotion margin before launch | N
+قسائم وبطاقات هدايا | برمز لا يُستخدم مرتين | Coupons and gift cards with single-use codes | a
+نقاط ولاء | تُكسب وتُصرف في كل الفروع | Loyalty points earned and spent in all branches | A
+بطاقات حسم | بأنواع وصلاحيات ومدد | Discount cards with types and validity | A
+حسومات الموردين المشروطة | هدف سنوي أو ربعي يُحسب آليًا | Conditional supplier rebates tracked against targets | A
+عمولات البائعين والمندوبين | على البيع أو الربح أو التحصيل، بشرائح | Commissions on sales, margin or collection with tiers | A
+أهداف المبيعات | لكل بائع ومندوب وفرع ومادة، يوميًا وشهريًا | Sales targets per seller, field rep, branch and item, daily and monthly | A
+اقتراح مادة مكملة | يظهر للبائع أثناء البيع | Cross-sell and up-sell suggestions while selling | A
+عمولة السمسار | تُسجل على الفاتورة وتُدفع له بسند | Broker commission recorded on the bill and settled by voucher | N
+موزعون معتمدون | لكل موزع منطقته وأسعاره وأهدافه ومدة اعتماده | Authorised dealers with territory, prices, targets and approval period | N
+
+## POS | نقاط البيع | Point of sale | سريعة، وتعمل دون إنترنت ودون تدريب طويل
+بيع دون إنترنت | كامل، مع مزامنة عند عودة الشبكة | Full offline selling with later synchronisation | A
+واجهة لمس ولوحة مفاتيح | لأي جهاز: حاسوب أو لوحي أو هاتف | Touch and keyboard interface on PC, tablet and phone | A,W
+مجموعات وأزرار بصور | تخصيصها بالسحب | Drag-and-drop item buttons with images | A
+ورديات | فتح وإغلاق وعدّ وفروقات وموافقة مشرف | Shifts with opening float, count, variance and supervisor approval | A,W
+تعليق الفاتورة واسترجاعها | زبون ينتظر وآخر يدفع | Hold and recall sales | A
+دفع بعدة طرق وعملات | حسب القواعد النافذة، والباقي بالليرة | Mixed tender and currency where rules allow, change in SYP | A
+إرجاع واستبدال | بالإيصال أو قسيمة مرتجع | Returns and exchanges with receipt or store credit | A,w
+شاشة الزبون | المواد والمجموع ورمز الدفع | Customer display with items, total and payment QR | A
+قارئ أسعار | جهاز في الصالة أو هاتف الزبون | Price checker device or customer phone page | A,W
+إيصال ورقي أو رقمي | طابعة حرارية أو واتساب أو QR | Receipt by thermal printer, WhatsApp or QR | N
+موازين وأدراج وطابعات | تعريف تلقائي للأجهزة الشائعة | Scales, cash drawers and printers with automatic setup | A
+بيع آجل على دفتر الزبون | مع حد وموافقة | Credit sale to a customer account with limit | A
+قبض دين أو تسجيل مصروف من الكاشير | دون مغادرة شاشة البيع | Collect debts and record expenses from the till | A,W
+رقابة الكاشير | إلغاء وحسم وفتح درج، في تقرير يومي | Cashier control: voids, discounts and drawer openings | A
+صلاحيات المشرف برمز | موافقة فورية على الجهاز أو عن بعد | Supervisor approval by PIN or remotely | A
+إدارة مركزية لنقاط البيع | تحديث الأسعار والعروض لكل الفروع | Central management of tills, prices and offers | A,W
+لائحة منع زبائن | تمنع البيع الآجل أو الإرجاع لمن أساء | Customer blacklist for credit and returns | A
+حجز بضاعة بعربون | مدة الحجز والمتبقي والإلغاء | Goods reserved against a deposit, with balance, expiry and cancellation | A
+أرصدة تشمل الورديات المفتوحة | الكمية والرصيد قبل ترحيل الوردية | Stock and balances including shifts not yet closed | A
+
+## MFG | التصنيع والإنتاج | Manufacturing | للورش والمعامل
+نموذج تصنيع بمستويات | مواد وأجور ومصاريف وهدر | Multi-level bill of materials with labour, overhead and waste | A,W
+بدائل المواد الخام | مع أثرها على الكلفة | Raw-material substitutes with cost impact | A
+أمر إنتاج بمراحل | مراكز عمل وخطوط وعمال | Production orders with stages, work centres and workers | A
+خطة إنتاج | من الطلبيات والمخزون | Production plan from orders and stock | A
+احتياج المواد | ماذا ينقص، ومتى تشتريه | Material requirements planning | A
+فحص إمكانية التصنيع | كم قطعة تنتج من الموجود؟ | Producible quantity from current stock | A
+كلفة فعلية ومعيارية | وانحراف المواد والوقت والمصاريف | Actual versus standard cost with variances | A,W
+إنتاج مشترك وثانوي | توزيع الكلفة على عدة منتجات | Co-products and by-products with cost split | A
+تصنيع لدى الغير | مواد تخرج وتعود منتجًا | Subcontracting with materials sent out | N
+تصنيع عند البيع | يخصم المكونات فورًا | Make-on-sale that consumes components | a,w
+مراقبة الجودة | فحص وقبول ورفض وإعادة تشغيل | Quality checks: accept, reject, rework | N
+تتبع الدفعات | من المادة الخام إلى الزبون والعكس | Batch traceability in both directions | N
+أجور بالقطعة | تنتقل إلى الرواتب | Piece-rate wages feeding payroll | N
+صيانة الآلات | جدول وأعطال وكلفة توقف | Machine maintenance schedule and downtime cost | N
+طاقة ومحروقات | توزيع كلفة المولدة والكهرباء على الإنتاج | Energy and generator fuel cost allocated to production | N
+نقل مواد بين أوامر الإنتاج | مع نقل كلفتها | Move materials between production orders with their cost | A
+
+## DST | التوزيع والمندوبون | Field sales and distribution | سيارة البيع تعمل حيث لا توجد شبكة
+تطبيق المندوب دون إنترنت | بيع وقبض ومرتجع وطباعة من الهاتف | Offline rep app: sell, collect, return, print | a
+مستودع السيارة | تحميل وجرد وتفريغ وفروقات | Van stock: load, count, unload, variance | A
+خطوط السير والزيارات | خطة وتنفيذ وأسباب عدم البيع | Routes and visits with no-sale reasons | A
+تتبع الموقع | أثناء الدوام فقط، بعلم الموظف | Location tracking during working hours with employee consent | A
+طلبات مسبقة أو بيع مباشر | للنوعين من التوزيع | Pre-sales and van-sales modes | A
+تسوية المندوب اليومية | نقد وبضاعة وفواتير في شاشة واحدة | Daily rep settlement of cash, goods and invoices | A
+استبيانات وصور الرف | حصة الرف ونشاط المنافس | Surveys, shelf share and competitor photos | a
+خريطة الزبائن | تغطية ومناطق ضعيفة | Customer map with coverage gaps | A
+حد نقد مع المندوب | تنبيه عند تجاوزه | Cash limit per rep with alert | a
+أداء المندوبين | نجاح الزيارات والتحصيل والربح | Rep performance: strike rate, collection, margin | A
+إمداد السيارات والمراكز | كمية مقترحة لكل سيارة حسب مبيعاتها | Suggested replenishment per van or distribution centre | A
+جرد رف الزبون | ما بقي عنده قبل الطلب الجديد | Stock counted at the customer's shop before ordering | A
+زيارات بعيدة وساعات الميدان | زيارة سُجلت بعيدًا عن موقع الزبون | Visits logged far from the customer, and hours in the field | A
+قوالب تحميل السيارات | حمولة جاهزة لكل خط، يعدّلها أمين المستودع ويوقّعها المندوب | Van loading templates per route, adjusted by the storekeeper and signed by the rep | N
+سقف لحمولة السيارة | بالقيمة والسعة، ولا يُتجاوز إلا بموافقة | Van load ceiling by value and capacity, exceeded only with approval | a
+سقف دين دون اتصال | حد أصغر يطبقه التطبيق حين لا يرى رصيد الزبون المحدّث | Smaller credit ceiling enforced by the rep app while it cannot see the current balance | a
+
+## EXC | الصرافة والحوالات | Exchange and remittances | للمكاتب المرخصة
+شراء وبيع العملات | ربح كل عملية وكل عملة | Currency trading with profit per deal and currency | W
+مركز العملات اللحظي | كم تملك من كل عملة وبأي كلفة | Live currency position and average cost | W
+حوالة صادرة وواردة | رقم سري ومستفيد وحالة تسليم | Outgoing and incoming remittances with code and delivery status | W
+شبكة مكاتب ووكلاء | أرصدة متبادلة وعمولات لكل مكتب | Offices and agents with mutual balances and commissions | W
+مطابقة بين المكاتب | كشف مشترك وفروقات | Reconciliation between offices | W
+وثائق المستفيد | هوية وصورة وتوقيع | Beneficiary identity, photo and signature | N
+حدود وتنبيهات امتثال | مبالغ وتكرار وقوائم منع | Compliance limits, repetition alerts and watch lists | N
+حوالات غير مسلّمة | قائمة بما لم يُسلَّم، مع مهلة لكل حوالة وإمكان إلغائها بعمولة | Undelivered remittances, expiry and cancellation | W
+إقفال يومي بكل عملة | عدّ فعلي مقابل الدفتري | Daily close per currency, counted versus book | N
+نشرة أسعار وشاشة عرض | يتحكم بها المدير | Rate board display controlled by the manager | N
+حاسبة أجور الحوالات | بشرائح حسب المبلغ والوجهة | Remittance fee calculator with slices by amount and destination | W
+
+## AST | الأصول الثابتة | Fixed assets | من الشراء إلى الاستبعاد
+سجل الأصول | مجموعات وصور ومواقع وباركود | Asset register with groups, photos, location and barcode | A
+اهتلاك آلي | قسط ثابت ومتناقص، بقيد شهري | Automatic depreciation with several methods | A
+إضافات وتحسينات وإعادة تقييم | تعدل القيمة والعمر | Additions, improvements and revaluation | A
+عهد الموظفين | تسليم واستلام وتوقيع | Employee custody with handover | A
+بيع واستبعاد | وربح أو خسارة الأصل | Disposal with gain or loss | A
+نقل بين الفروع والمراكز | مع أثره المحاسبي | Transfer between branches and centres | A
+تأجير السيارات والمعدات | عقود وعدادات وتأمين واستحقاقات | Rental of vehicles, equipment and other assets: contracts, meters, deposits, dues | A
+صيانة وكلفة تشغيل | لكل سيارة أو آلة أو مولدة | Maintenance and running cost per vehicle, machine or generator | A
+جرد الأصول من الهاتف | مسح الباركود وكشف المفقود | Mobile asset audit | N
+
+## SRV | الصيانة والخدمات | Workshops and services | موبايل وسيارات وأجهزة ومصاعد
+استلام جهاز للصيانة | عطل وملحقات وصور وكلفة تقديرية | Repair intake with fault, accessories, photos and estimate | A
+مراحل ورسالة للزبون | جاهز للاستلام، أو يحتاج موافقتك | Repair stages with customer messages | a
+قطع وأجور | تُصرف من المستودع وتُحسب للفني | Parts and labour, with technician share | a
+كفالات | على البيع والإصلاح، بالرقم التسلسلي | Warranties on sales and repairs by serial number | A
+عقود صيانة دورية | زيارات مجدولة وفواتير آلية | Maintenance contracts with scheduled visits and invoices | N
+تطبيق الفني | مهام اليوم والقطع وتوقيع الزبون | Technician app with tasks, parts and signature | N
+سيارات الزبائن | عداد وسجل صيانة ولوحة | Customer vehicles with mileage and history | N
+أكثر الأعطال وأسباب الإلغاء | لتحسين الخدمة | Most common faults and cancellation reasons | A
+طلب خدمة دون جهاز | تركيب أو كشف أو زيارة | Service order without a device: installation, inspection, visit | A
+كفالة على المورد | إرسال المعطوب إليه، ومتابعة البديل أو التعويض | Supplier warranty: send the faulty item back and track the replacement or credit | N
+
+## PRJ | المشاريع والمقاولات | Projects and contracting | إعادة الإعمار تحتاج كلفة مضبوطة
+مشروع بميزانية ومراحل | والمنفذ مقابل المخطط | Projects with budget, phases and progress | W
+جدول كميات | بنود وأسعار ونسب إنجاز | Bill of quantities with prices and completion | N
+مستخلصات | فواتير حسب الإنجاز وحجوزات ضمان ودفعات مقدمة | Progress billing with retention and advances | N
+مقاولو الباطن | عقود ومستخلصات واقتطاعات | Subcontractor contracts, claims and deductions | N
+كلفة المشروع الفعلية | مواد وعمال وآليات ومصاريف | Actual project cost: materials, labour, equipment, expenses | W
+مستودع الموقع | استلام وصرف واستهلاك | Site stock and consumption | N
+أوامر تغيير | تعدل السعر والمدة بموافقة | Change orders with approval | N
+يوميات الورشة | عمال وآليات وصور من الموقع | Site diary with labour, equipment and photos | N
+مهام وتقويم وجدول زمني | لمن؟ ومتى؟ وما تأخر؟ | Tasks, calendar and Gantt schedule | W
+تسجيل الوقت | يتحول إلى كلفة أو فاتورة | Time logs billed or costed | W
+أهداف وخطط للشركة | أهداف ونتائج قابلة للقياس | Company goals and measurable results | W
+مخاطر ومشكلات | بمسؤول وموعد | Risks and issues with owner and date | W
+ضغط العمل ومقارنة التنفيذ بالخطة | من المثقل؟ وكم انحرفنا عن الخطة؟ | Resource workload and plan-versus-actual baselines | W
+دخول الزبون إلى مشروعه | يتابع التقدم والوثائق المسموحة | Client access to permitted project progress and documents | W
+إصدارات وتذاكر جودة | لشركات البرمجيات | Product releases and quality tickets for software firms | W
+
+## HRP | الموارد البشرية والرواتب | HR and payroll | رواتب صحيحة بلا جداول إكسل
+ملف الموظف | عقد ووثائق وتنبيه انتهائها | Employee file with contract, documents and expiry alerts | W
+هيكل تنظيمي وأقسام | ومدير مباشر لكل موظف | Organisation chart with reporting lines | W
+دوام ومناوبات | ثابتة ومتناوبة ومرنة | Fixed, rotating and flexible shifts | W
+بصمة وهاتف ورمز | ربط أجهزة البصمة وحضور بالموقع | Attendance by fingerprint device, phone location or QR | W
+إجازات وأذونات | رصيد وطلب وموافقة وعطل رسمية | Leave balances, requests, approvals and public holidays | W
+راتب بعناصر مرنة | بدلات واقتطاعات وإضافي وتأخير | Salary structure with allowances, deductions, overtime and lateness | W
+راتب بعملة مرجعية ودفع بالليرة | بسعر صرف محدد يوم الصرف | Salary set in a reference currency and paid in SYP at a defined rate | N
+ضريبة الرواتب السورية | حد معفى وشرائح تُحدّث بتاريخ نفاذها | Syrian salary tax with exemption and brackets as dated settings | N
+التأمينات الاجتماعية | حصة العامل ورب العمل والحدان الأدنى والأعلى، ونماذجها | Social insurance shares, floor and ceiling as dated settings, with forms | N
+سلف وقروض الموظفين | تُسترد من الراتب آليًا | Advances and loans recovered from salary | w
+كشف راتب للموظف | برابط خاص أو طباعة | Payslip by private link or print | W
+صرف الرواتب | نقد أو بنك أو محفظة، بملف جماعي | Pay by cash, bank or wallet with bulk file | w
+قيد الرواتب الآلي | موزع على الفروع والمراكز | Automatic payroll entry split by branch and centre | w
+تعويض نهاية الخدمة | احتساب واستحقاق شهري | End-of-service accrual and settlement | N
+تقييم الأداء | مؤشرات وملاحظات دورية | Performance reviews and indicators | W
+بوابة الموظف | طلبات وإجازات وكشوف من الهاتف | Employee self-service on the phone | W
+توظيف | طلبات ومقابلات وتعيين | Recruitment pipeline | N
+عمال مياومون | يوميات ودفع أسبوعي دون عقد طويل | Daily and weekly workers with simple payment | N
+حزم مزايا | تأمين صحي وبدلات وتذاكر بميزانية | Benefit packages with budget: medical insurance, allowances, tickets | W
+تصحيح دوام وتبديل ورديات | بطلب من الموظف وموافقة المدير | Attendance correction and shift-swap requests | W
+اعتراض على الراتب | يقدمه الموظف ويُتابع حتى الرد | Payroll grievances with follow-up | W
+ملاحظات المدير لتطوير الموظف | مسجلة مع موعد متابعة | Coaching notes between manager and employee | W
+
+## CRM | متابعة الزبائن | Customer relationships | لا يضيع زبون محتمل
+زبائن محتملون ومراحل | من أول اتصال إلى البيع | Leads and pipeline from first contact to sale | w
+مواعيد وتذكيرات | مرتبطة بالزبون | Appointments and reminders | w
+سجل تواصل واحد | مكالمات ورسائل وفواتير | One timeline of calls, messages and invoices | w
+صندوق رسائل موحد | واتساب وفيسبوك وإنستغرام حيث تسمح المنصة | Shared inbox for WhatsApp, Facebook and Instagram where platforms allow | w
+حملات | لفئة محددة وبموافقة المستلم وقياس العائد | Campaigns to segments, with opt-in and sales attribution | w
+شكاوى وتذاكر | بمهلة ومسؤول | Complaints and tickets with deadline and owner | w
+استبيان رضا | بعد البيع أو الصيانة | Satisfaction survey after sale or repair | a,w
+قوالب متابعة | رسالة تلقائية بعد مدة | Follow-up templates and sequences | w
+قاعدة معرفة | أجوبة جاهزة لخدمة الزبائن | Knowledge base for customer service | w
+قياس الإعلانات | أي إعلان على فيسبوك أو إنستغرام جلب مبيعًا فعليًا، بموافقة الزبون | Ad conversion reporting to platforms such as Meta, with consent | w
+بطاقة الزبون عند اتصاله | اسمه ورصيده وآخر طلب له، مع قائمة المكالمات الفائتة | Customer card on incoming call: name, balance, last order, and a missed-call list | a
+
+## ECM | المتجر والتوصيل | Online store and delivery | متجر مربوط بالمخزون نفسه
+متجر جاهز من موادك | بأسعارك وصورك وهويتك | Store built from your items, prices and branding | W
+طلب عبر واتساب | سلة تصل كطلبية لا كنص | WhatsApp cart that arrives as an order | N
+كمية وسعر لحظيان | لا يبيع ما نفد | Live stock and price | A,W
+دفع عند الاستلام أو بالمحفظة | مع عربون اختياري | Cash on delivery or wallet, optional deposit | N
+مناطق وأجور توصيل | حسب المحافظة والحي | Delivery zones and fees | A
+سائقون وتتبع | حالة الطلب للزبون | Drivers and order tracking for the customer | N
+تحصيل شركات الشحن | مطابقة المبالغ والمرتجعات | Courier settlement of collected cash and returned orders | N
+ربط متاجر خارجية | Shopify وWooCommerce | Shopify and WooCommerce integration | A
+متجر جملة مغلق | لكل تاجر أسعاره وحدّه | Private wholesale store with per-customer prices | N
+تجهيز الطلبات | تحضير وتغليف وملصق شحن | Order preparation, packing and shipping label | A
+كمية احتياط للمتجر | تُحجب عن العرض كي لا تُباع القطعة نفسها مرتين | Safety quantity hidden from the store so the same piece is not sold twice | N
+حد لمن يرفض استلام طلباته | عربون أو تأكيد هاتفي بعد عدد رفض تحدده | Deposit or phone confirmation for customers who refused deliveries a set number of times | N
+تنبيه عند توفر المادة | يسجل الزبون اهتمامه، فتصله رسالة حين تصل | Back-in-stock alert for customers who asked for an item | N
+
+## TAX | الضرائب والفوترة السورية | Syrian tax and e-invoicing | قواعد بتاريخ نفاذ، لأن القانون يتغير
+محرك ضرائب مرن | النسب والإعفاءات تُعدل من الإعدادات بتاريخ نفاذها، دون مبرمج | Tax engine with dated rates, exemptions and scopes; no hard-coded law | A,W
+ضريبة المبيعات | نسبة عامة ونسب خاصة حسب المادة، عند صدورها ونفاذها | Sales tax with general and special rates per item, activated when in force | N
+رسم الإنفاق والإضافات المحلية | للفترات التي كان ساريًا فيها | Consumption tax and local surcharges for periods when they applied | A
+ربط الفاتورة الإلكترونية | إرسال ومعرف فريد ورمز QR وفق شروط الهيئة | Syrian e-invoice integration: unique identifier, submission and QR per the authority's rules | A,W
+اعتماد البرنامج لدى الهيئة | متطلباته مبنية في النظام منذ البداية | Built to pass the tax authority's software approval | N
+فاتورة لا تُعدّل بعد إصدارها | التصحيح بمرتجع أو إشعار، كما تطلب شروط الاعتماد | Issued tax invoices are immutable; corrections use returns or notes | w
+نسخة مكررة معلّمة ومرقمة | كل إعادة طباعة يظهر عليها «نسخة مكررة» ورقمها | Reprints are labelled duplicate with copy number | N
+اسم الإصدار المعتمد | يظهر على الشاشة وفي كل تقرير | Program name and approved version shown on screens and reports | N
+تقرير المرسل والمرتجع والصافي | يقارن ما وصل الهيئة بما في دفاترك | Report of sent, returned and net e-invoices versus the books | N
+مرتجعات ومصاريف إلكترونية | عندما تفتح الهيئة هذه المرحلة | Returns and expenses in e-invoicing, when the authority's phase allows | N
+قائمة انتظار الإرسال | سبب الرفض بالعربية وزر إصلاح، وتعمل بعد انقطاع الشبكة | Submission queue with Arabic rejection reason, fix action and offline retry | a
+وضع تجريبي ووضع حقيقي | بفصل واضح بينهما | Clearly separated test and live modes | A
+محطات ومنشآت متعددة | بيانات ربط لكل فرع | Stations and establishments with own credentials | A
+ضريبة الدخل | تقدير الربح الضريبي وفق القانون النافذ | Income tax estimate from books under the rules in force | N
+اقتطاع من المنبع | على الخدمات والعقود حيث يلزم | Withholding tax where applicable | N
+مسك دفاتر نظامية | طباعة اليومية بالشكل المطلوب قانونًا | Statutory journal printing | N
+إقرارات وجداول جاهزة | أرقام الإقرار مع مستنداتها | Tax return figures with supporting documents | A
+تقويم المواعيد الضريبية | تنبيه قبل كل استحقاق | Tax calendar with reminders | N
+مراجعة ما قبل الإقرار | زبائن ومواد بلا بيانات ضريبية وفواتير لم تُرسل | Pre-return check for missing tax data and unsent invoices | A
+نسخة فاتورة نظامية | الرقم الضريبي والسجل والعنوان وكل الحقول المطلوبة | Legal invoice layout with tax number, registry and required fields | A,W
+حفظ الفواتير للمدة النظامية | ولا تُتلف إلا وفق القواعد | Legal retention of issued invoices; destruction only as the rules allow | N
+تقريب الضريبة إلى الليرة | للأعلى، حسب شروط منشورة لم تتأكد رسميًا | Round tax and fees up to the new pound, as a dated setting (published requirement, not officially confirmed) | N
+
+## SEC | حلول حسب النشاط | Industry editions | نشاطك يظهر جاهزًا، وما لا يخصك يختفي
+صيدلية | بحث بالتركيب أو الاستطباب، واقتراح البديل، وبيع الأقرب انتهاءً أولًا | Pharmacy: composition, indication, substitutes, official price, batches | a
+مستودع أدوية | بيع للصيدليات بحسم وبونص، وتتبع كل دفعة حتى المشتري، وفواتير إلكترونية | Drug warehouse: discounts, bonuses, batch tracking, e-invoicing | N
+ذهب ومجوهرات | السعر من الوزن والعيار وسعر الغرام اليوم، مع أجرة الصياغة وشراء الكسر | Jewellery: karat, weight, making charge, live gram price, scrap | N
+موبايل وإلكترونيات | كل جهاز برقمه IMEI، مع التقسيط والكفالة والصيانة وشراء المستعمل | Phones and electronics: IMEI, instalments, warranty, repair, used trade-in | a
+ألبسة وأحذية | كمية كل مقاس ولون، ومتابعة الموسم والتصفية | Fashion: size, colour, season, clearance | a
+مواد بناء | بيع بالطن والمتر والكيس، وتوصيل إلى الورشة، وحساب لكل متعهد | Building materials: ton, metre, bag, site delivery, contractor accounts | N
+قطع سيارات | بحث بالرقم الأصلي أو طراز السيارة، مع القطع البديلة | Auto parts: OEM number, compatibility, model, substitutes | N
+سوبر ماركت وبقالة | بيع سريع بالباركود والميزان، ودفتر ديون للجيران، وتنبيه الصلاحية | Grocery: fast barcode, scales, debt notebook, expiry | N
+محروقات وغاز | قراءة العدادات والخزانات كل وردية، ومقارنة البيع بالنقص الطبيعي | Fuel and gas: meters, tanks, natural loss | N
+زراعة وحبوب | شراء بالقبان مع حسم الرطوبة والشوائب، وتمويل المزارع حتى الموسم | Agriculture: seasons, weighbridge, purity and moisture deductions, farmer finance | N
+سوق الهال | بيع بضاعة الفلاح بعمولة، وكشف حساب له، ومتابعة الصناديق الفارغة | Wholesale produce market: commission sales, farmer account, returnable crates | N
+عقارات وإيجارات | عقد لكل شقة أو محل، وتذكير بالإيجار، وتوزيع المصاريف المشتركة | Real estate: units, leases, dues, shared expenses | N
+مدارس ومعاهد | رسوم كل طالب وأقساطه، واشتراك الحافلة، وقائمة المتأخرين | Schools and institutes: fees, instalments, transport | N
+عيادات ومخابر | مواعيد وزيارات وفواتير، وحساب حصة كل طبيب | Clinics and labs: appointments, visits, doctor share | N
+فنادق وشقق | حجز الغرف، وإضافة خدمات النزيل إلى فاتورته | Hotels and apartments: bookings, rooms, room charges | N
+نقل وشحن | كلفة كل رحلة وربحها، مع حساب السائق والسيارة | Transport: trips, vehicles, drivers, trip cost | N
+جمعيات ومنظمات | صرف كل منحة على مشروعها، وتقرير جاهز للمانح | Non-profits: grants, projects, donor reports | N
+خياطة ومعامل ألبسة | متابعة القصّات والتشغيل الخارجي، وأجور العمال بالقطعة | Garment workshops: cutting, outsourcing, piece rates | N
+وصفات طبية | صورة الوصفة وصرفها كاملة أو على دفعات | Prescriptions: image, full or partial dispensing | N
+سجل الأدوية المراقبة | دفتر نظامي بالطبيب والمريض والكمية | Controlled-drug register with doctor, patient and quantity | N
+مطالبات شركات التأمين | حصة المريض وحصة الشركة، ومتابعة التحصيل | Health-insurance claims: patient share, insurer share, collection | N
+بيع الدواء بالظرف | تُفتح العلبة ويبقى الرصيد صحيحًا | Sell by strip or tablet with correct remaining stock | N
+إرجاع المنتهي إلى المورد | قائمة بما يقبل المستودع إرجاعه ومهلته | Expired-stock returns by supplier policy and deadline | N
+رصيد الهاتف وفواتير الخدمات | بيع التعبئة بعمولتها ومطابقة رصيد الموزع | Phone credit and bill payment sales with commission and distributor balance match | N
+اشتراكات المولدات | اشتراك بالأمبير أو العداد، وجباية أسبوعية أو شهرية | Generator subscriptions by ampere or meter with weekly or monthly collection | N
+رقما IMEI وحالة الشبكة | للأجهزة بشريحتين، مع حالة تسجيل الجهاز على الشبكة | Two IMEI numbers per device, with its network registration status | N
+حالة الجهاز واستبدال المستعمل | جديد أو مستعمل أو مجدد، مع بيانات البائع وخصم قيمته من ثمن الجديد | Device condition (new, used, refurbished) and trade-in: seller details recorded, value deducted from the new device | N
+
+## AUD | كشف الأخطاء | Error detection | يجد الخطأ يوم وقوعه، ويدلك على إصلاحه
+لوحة أخطاء واحدة | الخطأ ومكانه وأثره وزر إصلاحه | One error board: what, where, impact, fix action | W
+سعر صرف شاذ | مقارنة بأسعار اليوم نفسه | Exchange-rate outliers | A,W
+مخزون سالب بالتاريخ | أول مستند سبّبه | Negative stock by date with the first causing document | A,W
+مبلغ بعملة لا تناسب الحساب | أكثر أخطاء الإدخال شيوعًا | Amount posted in an unexpected currency | a,W
+سعر بيع شاذ | أقل من الكلفة أو بعيد عن المعتاد | Unusual price: below cost or statistical outlier | A,W
+مستندات مكررة | فاتورة مورد أو سند أُدخل مرتين | Duplicate supplier invoices and vouchers | N
+أرقام مفقودة | في تسلسل المستندات | Gaps in document numbering | A
+مطابقة المخزون مع الحساب | قيمة الجرد مقابل رصيد حساب المخزون | Stock value versus stock account | A
+مطابقة الأرباح | ربح الفواتير مقابل قائمة الدخل | Invoice profits versus income statement | W
+مرتجعات غير منطقية | أكثر من المباع أو بسعر مختلف | Implausible returns | W
+قيود يدوية على حسابات النظام | صندوق ومخزون وذمم | Manual entries on system-controlled accounts | W
+مؤشرات احتيال | حسومات وإلغاءات متكررة لموظف بعينه | Fraud indicators: repeated voids or discounts by one user | N
+فحص قبل إقفال الشهر | قائمة تحقق لا تُقفل الفترة دونها | Month-end checklist required before closing | N
+درجة سلامة الدفاتر | رقم واحد يتحسن كلما أصلحت | Books health score | N
+مطابقة محفظة الشيكات | الشيكات المفتوحة مقابل أرصدة حساباتها | Cheque portfolio versus its ledger accounts | A
+مطابقة قيود الفواتير والكلفة | كل فاتورة لها قيدها الصحيح | Verify that each bill has correct sales and cost entries | A
+أيام بلا حركة | يوم عمل لم يُسجل فيه شيء | Working days with nothing recorded | A
+حسابات راكدة | لم تتحرك منذ مدة | Dormant accounts | A
+
+## RPT | التقارير ولوحات المعلومات | Reports and dashboards | قوة إكسل ووضوح الهاتف
+عارض تقارير متقدم | أعمدة وتجميع وتصفية وحقول محسوبة وتنسيق شرطي | Report viewer with columns, grouping, filters, computed fields and conditional formatting | A
+جدول محوري ورسوم | من أي تقرير | Pivot tables and charts from any report | A,w
+تتبع إلى المستند | من الرقم إلى القيد إلى الفاتورة إلى صورتها | Drill from figure to entry, document and attachment | A,W
+عروض محفوظة ومشتركة | لكل مستخدم أو دور | Saved and shared report views | A,W
+تقارير مجدولة | تصل المدير صباحًا | Scheduled reports by message or email | A,w
+لوحة صاحب العمل | ربح اليوم والنقد والديون وما يحتاج انتباهك | Owner dashboard: profit, cash, debts and what needs attention | A,W
+لوحات لكل دور | محاسب ومدير مبيعات وأمين مستودع | Role-based dashboards | A,W
+مقارنة الفروع والفترات | مع نسب التغير | Compare branches and periods | A
+أرباح من كل زاوية | مادة وزبون وفاتورة وبائع وفرع | Profit by item, customer, invoice, seller and branch | A,W
+الأكثر والأقل حركة | مواد وزبائن وموردون | Top and bottom items, customers and suppliers | A
+منشئ تقارير دون برمجة | اختر الحقول واسحبها | No-code report builder | N
+تصدير | إكسل وPDF وCSV | Export to Excel, PDF and CSV | A,W
+مؤشرات بهدف | ضوء أخضر أو أحمر حسب هدفك | KPIs with targets and alerts | A
+رسوم من تصميمك | تضيفها إلى لوحتك | User-built chart panels on dashboards | W
+
+## PRN | الطباعة واللصاقات | Printing and labels | مستند يليق باسم شركتك
+مصمم طباعة بالسحب | فاتورة وسند وكشف بهويتك | Drag-and-drop print designer | A,W
+قوالب جاهزة | بأحجام A4 وA5 وحراري | Ready templates for A4, A5 and thermal | A,W
+عربي وإنكليزي وتركي | في القالب نفسه | Multi-language print templates | A
+المبلغ كتابة | بالعربية وبأي عملة | Amount in words | A,W
+لصاقات وباركود | تصميم وطباعة من فاتورة الشراء | Label design and printing from a purchase bill | A,W
+ملصقات رفوف وأسعار | تحديث ما تغير سعره فقط | Shelf labels, reprinting only changed prices | N
+طباعة جماعية | فواتير وكشوف دفعة واحدة | Batch printing | A
+طباعة دون إعداد | من الهاتف إلى طابعة بلوتوث أو شبكة | Direct printing from phone to Bluetooth or network printers | a,W
+
+## GOV | الصلاحيات والموافقات والسجل | Permissions, approvals and audit log | ثقة مبنية على ضوابط
+أدوار جاهزة | مالك ومحاسب وكاشير وأمين مستودع ومندوب | Ready roles, ready in under a minute | W
+صلاحيات دقيقة | حسب الفرع والمستودع والصندوق ونوع المستند | Fine permissions by branch, warehouse, cash box and document type | A,W
+إخفاء الكلفة والربح | عن كل من لا يلزمه رؤيتها | Hide cost and profit per role everywhere, including exports | A,W
+حدود لكل مستخدم | حسم وسعر ومبلغ وتاريخ | Per-user limits: discount, price, amount, date | A
+موافقات بمستويات | حسب المبلغ والنوع، مع بديل عند الغياب | Multi-level approvals by amount and type, with substitutes | A,w
+موافقة من الهاتف | بزر واحد ومع سبب الرفض | Mobile approval with rejection reason | A
+سجل تغييرات لا يُعطّل | قبل وبعد، ومن ومتى ومن أي جهاز | Always-on audit log with before and after values | a,w
+تنبيه المالك | عند حذف أو حسم كبير أو تعديل قديم | Owner alerts for sensitive actions | a
+معاينة صلاحيات موظف | شاهد البرنامج كما يراه | Preview the app as another user | N
+سرية المستندات | درجات للسندات والحسابات الحساسة | Confidentiality levels for documents and accounts | A
+جلسات وأجهزة | تسجيل خروج عن بعد وأوقات دخول | Sessions and devices: remote sign-out, allowed hours | a,w
+تدقيق المستندات | يعلّم المدقق المستند أو السطر، فيُقفل عن التعديل | Reviewer marks documents or lines audited, which locks them | A,W
+حقول إجبارية | يحددها المدير لكل بطاقة ومستند | Admin-defined mandatory fields per card and document | A
+
+## DOC | الأرشفة والوثائق | Documents and archive | الورق في مكانه الصحيح
+مرفقات لكل سجل | صور وملفات وعقود وملاحظات على كل بطاقة وقيد وفاتورة | Attachments and notes on every record, including entries | A,W
+أنواع وثائق وحقول | سجل تجاري وعقد وهوية | Document types with custom fields | A
+تنبيه انتهاء الوثائق | رخص وعقود وتأمين | Expiry reminders for documents | N
+بحث في محتوى الوثائق | حتى داخل الصور | Search inside documents and images | N
+مسح من الهاتف | تصوير وقص وتحسين | Phone scanning with crop and clean-up | N
+قوالب عقود ورسائل | تمتلئ ببيانات الزبون | Contract and letter templates filled from records | N
+وثائق مطلوبة لكل فاتورة | وقائمة بما ينقصه مستند | Required document types per bill type, with a list of incomplete bills | A
+
+## COM | الإشعارات والتواصل | Notifications and messaging | الرسالة المناسبة في وقتها
+قنوات متعددة | واتساب وتلغرام ورسائل قصيرة وبريد، وتتحول الرسالة إلى قناة أخرى إن فشلت | WhatsApp, Telegram, SMS, email and push, with fallback | a,w
+رسائل تلقائية بقواعد | فاتورة وقبض واستحقاق وطلب جاهز | Rule-based automatic messages | A,W
+قوالب رسائل | بالعربية ومتغيرات | Message templates with variables | A,W
+سجل الإرسال | وصلت أم فشلت، ولماذا | Delivery log with failure reason | A,w
+ملخص يومي للمالك | أرقام اليوم برسالة واحدة | Daily owner summary in one message | A
+محادثة داخلية | تعليق وإشارة لزميل على الفاتورة | Internal comments and mentions on documents | W
+مهام وتذكيرات | مرتبطة بمستند | Tasks and reminders linked to records | W
+رموز تحقق للزبائن | عبر واتساب أو رسالة قصيرة | Send one-time codes to customers by WhatsApp or SMS | W
+
+## AIX | الذكاء الاصطناعي | Artificial intelligence | يقترح، وأنت تعتمد
+إدخال بالصوت والعامية | «بعت لأبو أحمد خمس كراتين زيت» تصبح مسودة | Voice and Syrian-dialect entry into a draft document | W
+قراءة الفواتير والإيصالات | صورة فاتورة المورد أو الإيصال تصبح مسودة تراجعها، مع مطابقة المواد | Photo of a supplier invoice or receipt becomes a draft for review, with item matching | W
+اسأل بياناتك | سؤال بالعربية وجواب بأرقام ومصدرها | Ask your data in Arabic, answers cite their documents | A,W
+شرح التقرير | ماذا تغير ولماذا | Explain a report: what changed and why | A,W
+اقتراح الحساب والتصنيف | يتعلم من قيودك | Suggest account and category from past entries | N
+مطابقة أسماء المواد | عند استيراد ملفات الموردين | Fuzzy matching of item names on import | N
+توقع المبيعات والنفاد | حسب الموسم وسرعة البيع، ومتى تنفد كل مادة | Sales and stock-out forecast by season, trend and speed | A
+موافقة قبل الحفظ دائمًا | لا يحفظ شيئًا وحده، ويحترم الصلاحيات | Never saves alone; respects user permissions; logged | W
+خصوصية واختيار | موافقة صريحة وإيقاف كامل وسقف كلفة | Explicit consent, full off switch, cost cap | A,W
+ذاكرة الشركة | معلومات تعتمدها ليفهم المساعد عملك | Approved company knowledge the assistant uses, editable by the owner | A
+موظف مبيعات آلي | يرد على الزبائن بحدود، ويحوّل إلى موظف، وتراجع أنت جودة ردوده | Customer-facing sales bot with limits, human handoff and quality review | W
+
+## OFF | العمل دون إنترنت | Offline work and sync | الكهرباء والشبكة لا توقفان عملك
+إنشاء وتعديل دون اتصال | فواتير وسندات ومواد وزبائن، والتعديل قبل الترحيل فقط | Create bills, vouchers, items and parties offline; edit them offline until posted | A,w
+تقارير أساسية دون اتصال | رصيد وجرد وكشف وصندوق | Core reports offline | A
+مزامنة واضحة الحالة | ما أُرسل وما ينتظر | Visible sync state per document | w
+حل التعارض | يعرض النسختين، ولا يضيع شيء | Conflict resolution showing both versions; nothing is lost | N
+تسلسل أرقام لكل جهاز | لا تتكرر الفواتير | Per-device numbering to avoid duplicates | W
+شبكة محلية عند انقطاع الإنترنت | الأجهزة في الفرع تعمل معًا | Branch devices cooperate over the local network when the internet is down | A
+استهلاك إنترنت قليل | يناسب الشبكات البطيئة وباقات الهاتف | Low data use for slow or metered links | N
+حماية من انقطاع الكهرباء | البيانات المحفوظة لا تتلف بانقطاع مفاجئ | Crash-safe local storage: saved data survives sudden power loss | N
+خادم داخل الشركة | لمن لا يقبل السحابة | Optional on-premises server | A
+
+## MIG | الانتقال والاستيراد | Migration and import | الانتقال أكبر سبب للتردد
+استيراد من الأمين | مواد وزبائن وحسابات وأرصدة ومخزون | Import from the customer's own Al-Ameen data: items, parties, accounts, balances, stock | N
+استيراد من وكيد | من ملفات التصدير أو الواجهة البرمجية | Import from Wakeed exports or API with the customer's account | N
+استيراد من إكسل | بمعالج يطابق الأعمدة ويحفظها | Excel import with saved column mapping | A,W
+فحص قبل الاستيراد | أخطاء كل سطر وطريقة إصلاحها | Pre-import validation per row | w
+تقرير مطابقة بعد النقل | ميزان المراجعة القديم مقابل الجديد | Post-migration match report against the old trial balance | N
+تراجع كامل | عن أي استيراد | Full rollback of an import | N
+تشغيل متوازٍ | مقارنة النظامين شهرًا قبل التحول | Parallel-run comparison with the old system | N
+نقل كل السنوات السابقة | في دفاتر متصلة بأرقام مستنداتها الأصلية، ودون تكرار عند إعادة النقل | Import all previous years into one continuous set of books, keeping original document numbers; running it again adds no duplicates | N
+استيراد من «الإداري» | مواد وزبائن وأرصدة من ملف يملكه الزبون | Import from the customer's own Al-Idari data: items, parties, balances | N
+
+## API | الربط والتكامل | Integrations | نظام مفتوح منذ البداية
+واجهة برمجية عامة | موثقة، ليربط بها مبرمجك أي نظام آخر بصلاحيات محدودة | Documented public API with scoped keys | W
+إبلاغ البرامج الأخرى تلقائيًا | عند إصدار فاتورة أو قبض مثلًا | Webhooks | W
+ربط مساعد ذكي خارجي | مثل ChatGPT أو Claude: يقرأ وينشئ مسودات بموافقتك | MCP server for AI assistants, read and draft only | W
+ربط أجهزة | بصمة وميزان وطابعة وقارئ | Devices: fingerprint, scale, printer, scanner | A,W
+سوق إضافات | يبني عليه المطورون المحليون | Extension marketplace for local developers | N
+ربط محاسبي مع البنوك | عندما تتيح البنوك ذلك | Bank feeds when banks offer them | N
+
+## PLT | المنصة والفروع والأمان | Platform, branches and security | بياناتك محمية وبين يديك
+ويندوز وويب وأندرويد وآيفون | الحساب نفسه على كل جهاز | Windows, web, Android and iOS with one account | W
+فروع متعددة | بيانات مشتركة أو منفصلة حسب رغبتك | Branches with shared or separate data | A,W
+شركات متعددة بحساب واحد | تنتقل بينها بضغطة | Several companies under one login | A,W
+حقول وشاشات مخصصة | أضف ما يحتاجه نشاطك إلى المواد والزبائن والفواتير دون مبرمج | Custom fields and forms on items, parties and documents without code | A,W
+أتمتة بقواعد | إذا حدث كذا فافعل كذا | If-this-then-that automation rules | W
+نسخ احتياطي تلقائي | يومي مشفر، مع نسخة عندك | Automatic encrypted backup plus a copy you keep | A,W
+استعادة إلى لحظة | قبل الخطأ بدقائق | Point-in-time restore | N
+تشفير وتحقق بخطوتين | وعزل تام بين الشركات | Encryption, two-factor sign-in and strict tenant isolation | w
+تصدير كل بياناتك | في أي وقت وبصيغة مفتوحة | Full export at any time in open formats | N
+سلة محذوفات | للبطاقات والمسودات غير المرحّلة | Recycle bin for cards and unposted drafts | N
+حالة الخدمة | صفحة عامة للأعطال | Public service status page | N
+محل بدفاتر مستقلة يبيع بضاعة المركز | يطابق يومه مع المركز، ويبحث عن المادة في المحلات الأخرى | Shop with separate books selling head-office goods, daily reconciliation and cross-shop item search | A
+مهام مجدولة وصحة النظام | تنبيه عند فشل مهمة أو قِدم النسخة الاحتياطية | Scheduled jobs and system health alerts: failed job, unsent message, old backup | A
+نقل مستندات بين الفروع | عند تسجيلها في الفرع الخطأ | Move documents entered in the wrong branch, with log | W
+
+## UXP | سهولة الاستخدام | Usability | يعمل عليه موظف جديد من أول يوم
+بداية خلال خمس دقائق | تختار نشاطك فيجهز كل شيء | Ready in five minutes from an activity template | N
+وضع مبسط ووضع محاسب | المفاهيم نفسها بلغة صاحب المحل أو لغة المحاسب | Simple mode and accountant mode over the same data | w
+بحث شامل | أمر أو فاتورة أو زبون من مكان واحد | Universal search for commands, documents and parties | A,w
+اختصارات لوحة مفاتيح | مألوفة وقابلة للتغيير | Familiar, customisable shortcuts | A,W
+تبويبات عمل | عدة فواتير وتقارير مفتوحة | Work tabs | A,W
+رسائل خطأ مفهومة | ماذا حدث، وماذا تفعل، ورقم مرجعي | Plain Arabic errors: what happened, what to do, reference | N
+مساعدة داخل الشاشة | شرح قصير وفيديو لكل نافذة | In-context help and short video per screen | A
+شركة تجريبية ببيانات | تتدرب دون خوف | Demo company with sample data | A
+تراجع | عن آخر عملية قبل الترحيل | Undo before posting | N
+عربي وإنكليزي وكردي وتركي | للواجهة | Arabic, English, Kurdish and Turkish interface | A,w
+وضع فاتح وداكن وخط كبير | يناسب كبار السن والشاشات القديمة | Light, dark and large-text modes; works on old hardware | A,W
+وصول سريع مخصص | ما تستخدمه كل يوم أمامك | Personal quick access | A,W
+تخصيص المصطلحات | سمِّ الحقول بلغة نشاطك | Rename terms and fields per company | A
+
+## ACP | بوابة مكاتب المحاسبة | Accounting-office portal | المحاسب هو من ينصح التاجر بالبرنامج
+كل زبائن المكتب في شاشة | من تأخر، ومن لديه خطأ | All client companies on one screen with status | N
+دخول المحاسب بدعوة | بصلاحية محددة يلغيها المالك متى شاء | Accountant access by invitation, revocable by the owner | N
+طلب المستندات الناقصة | قائمة يصوّرها التاجر من هاتفه | Missing-document requests answered by phone photo | N
+متابعة إقفال كل الزبائن | من أقفل شهره؟ ومن بقي عليه شيء؟ | Month-end status across all clients, using the AUD closing checklist | N
+ملاحظات على القيود | حوار بين المحاسب والتاجر | Comments between accountant and client on entries | N
+عمولة أو سعر للشركاء | لمكاتب المحاسبة والوكلاء | Partner pricing or commission | N
+
+## SUB | الاشتراك والدعم | Subscription and support | ثقة قبل البيع وبعده
+سعر معلن | واضح ودون مفاجآت | Published price | W
+قراءة وتصدير بعد الانتهاء | لا قفل على دفاترك أبدًا | Read, print and export forever after expiry | w
+تفعيل دون قطعة USB | ولا مهلة إغلاق | No dongle and no shutdown deadline | W
+دفع محلي | نقد أو محفظة أو وكيل | Local payment by cash, wallet or agent | w
+دعم داخل البرنامج | تذكرة ومحادثة ومشاركة شاشة بإذنك | In-app support: ticket, chat, consented screen sharing | a,W
+مركز تدريب وشهادة | دروس عربية قصيرة للمحاسبين | Training centre and certificate for accountants | w
+شبكة وكلاء | لوحة لكل وكيل وزبائنه | Agent network with own dashboard | N
+ملاحظات الإصدار | بالعربية وداخل البرنامج | Release notes in Arabic inside the app | A
+تصويت على الميزات | الزبائن يقترحون ويرون ما يُبنى | Feature voting and public roadmap | N
