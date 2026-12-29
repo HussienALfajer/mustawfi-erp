@@ -37,6 +37,7 @@ export async function listRates(db: pg.PoolClient, { company }: Session, id: str
 }
 
 export async function addCustomer(db: pg.PoolClient, session: Session, sent: Customer): Promise<Customer> {
+  requireVisible(sent.name, 'name', 'أدخل الاسم.')
   const whatsapp = sent.whatsapp?.trim() ? readWhatsApp(sent.whatsapp) : null
   if (sent.whatsapp?.trim() && !whatsapp) refuse(422, 'bad-whatsapp', 'whatsapp', 'رقم واتساب غير صحيح. اكتبه مثل 0900000000 أو مع رمز الدولة.')
   const card = { ...sent, whatsapp, madeAt: new Date(sent.madeAt).toISOString() }
@@ -46,6 +47,8 @@ export async function addCustomer(db: pg.PoolClient, session: Session, sent: Cus
 }
 
 export async function addItem(db: pg.PoolClient, session: Session, sent: Item): Promise<Item> {
+  requireVisible(sent.name, 'name', 'أدخل الاسم.')
+  requireVisible(sent.unit, 'unit', 'أدخل الوحدة، مثل قطعة أو كيلو.')
   const card = { ...sent, price: readPrice(sent.price, 'price'), madeAt: new Date(sent.madeAt).toISOString() }
   return addOnce(card, () => listItems(db, session, card.id), () => db.query(
     'insert into items (company_id, user_id, device, id, name, unit, price, currency, made_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
@@ -61,6 +64,11 @@ export async function addRate(db: pg.PoolClient, session: Session, sent: Rate, c
       'insert into rates (company_id, user_id, device, id, date, rate, made_at, true_time) values ($1, $2, $3, $4, $5, $6, $7, $8)',
       [session.company, session.user, session.device, card.id, card.date, card.rate, card.madeAt, clock.trueTime(card.madeAt)])
   })
+}
+
+/** A text of nothing but spaces or invisible direction marks could be neither seen nor searched for. */
+function requireVisible(text: string, field: string, message: string): void {
+  if (text.search(/[^\s\p{C}\p{Default_Ignorable_Code_Point}]/u) < 0) refuse(422, 'empty', field, message)
 }
 
 /** Prices and rates: positive, up to 4 decimals. */

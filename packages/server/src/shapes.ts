@@ -7,8 +7,7 @@ import { z } from 'zod'
 const id = z.uuid().toLowerCase()
 // PostgreSQL cannot store a zero character, and half a surrogate pair would come back changed.
 const text = (max: number) => z.string().max(max).regex(/^[^\0\p{Surrogate}]*$/u) // not money: a length
-// A name of nothing but spaces or invisible direction marks could not be seen or searched for.
-const name = text(200).trim().regex(/[\p{L}\p{N}]/u)
+const name = text(200).trim()
 const decimal = z.string().max(60)
 const day = z.string().refine(isDay)
 export const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))

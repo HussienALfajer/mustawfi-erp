@@ -297,10 +297,19 @@ test('an unexpected error is told in Arabic with a reference, and neither the an
 
 test('a name that nobody can see is refused, and an address that cannot be read gets the usual answer', async () => {
   const device = await office.signIn('rami')
-  for (const name of ['\u202a', ' \u200f\u2069 ', '...']) {
-    const answer = await device.send('POST', '/api/customers', { id: randomUUID(), name, whatsapp: null, madeAt: '2026-12-29T06:00:00Z' })
-    assert.equal(answer.status, 400, JSON.stringify(name))
+  const madeAt = '2026-12-29T06:00:00Z'
+  const item = { name: 'مادة', unit: '%', price: '1', currency: 'SYP', madeAt }
+  for (const nothing of ['', '\u202a', ' \u200f\u2069 ', '\u3164']) {
+    for (const [url, card, message] of [
+      ['/api/customers', { name: nothing, whatsapp: null, madeAt }, 'أدخل الاسم.'],
+      ['/api/items', { ...item, name: nothing }, 'أدخل الاسم.'],
+      ['/api/items', { ...item, unit: nothing }, 'أدخل الوحدة، مثل قطعة أو كيلو.'],
+    ] as const) {
+      const answer = await device.send('POST', url, { id: randomUUID(), ...card })
+      assert.deepEqual([answer.status, answer.body.problems[0]!.message], [422, message], JSON.stringify(nothing))
+    }
   }
+  assert.equal((await device.send('POST', '/api/items', { id: randomUUID(), ...item })).status, 200)
   const answer = await device.send('GET', '/api/%zz')
   assert.equal(answer.status, 400)
   assert.match(answer.body.problems[0]!.message, /^تعذّر فهم الطلب/)
