@@ -49,6 +49,11 @@ export async function addItem(db: pg.PoolClient, session: Session, sent: Item): 
 export async function addRate(db: pg.PoolClient, session: Session, sent: Rate, now: Date): Promise<Rate> {
   const card = { ...sent, rate: readPrice(sent.rate, 'rate'), madeAt: new Date(sent.madeAt).toISOString() }
   if (!isDay(card.date) || card.date > dayInSyria(now)) refuse(422, 'bad-date', 'date', 'أدخل تاريخًا صحيحًا ليس بعد اليوم.')
+  // The latest rate of a day is the one made last, so a clock that is ahead would win over every
+  // rate entered after it. Ten minutes is what the spec takes for an ordinary difference.
+  if (card.date > dayInSyria(new Date(card.madeAt)) || new Date(card.madeAt).getTime() > now.getTime() + 10 * 60 * 1000) {
+    refuse(422, 'wrong-clock', 'madeAt', 'ساعة هذا الجهاز غير صحيحة. اضبط التاريخ والوقت ثم أعد المحاولة.')
+  }
   return addOnce(card, () => listRates(db, session, card.id), () => db.query(
     'insert into rates (company_id, user_id, device, id, date, rate, made_at) values ($1, $2, $3, $4, $5, $6, $7)',
     [session.company, session.user, session.device, card.id, card.date, card.rate, card.madeAt]))

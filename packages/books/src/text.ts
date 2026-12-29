@@ -10,10 +10,11 @@ export function spokenAmount(amount: Decimal, currency: Currency): string {
 
 /**
  * A WhatsApp number in international form, or null if it cannot be one. A Syrian mobile number
- * starting with 09 becomes +9639.
+ * starting with 09 becomes +9639, also when the country code was written before the zero.
  */
 export function readWhatsApp(text: string): string | null {
-  const compact = text.replace(/[\s\-()]/g, '')
-  const number = compact.replace(/^09(?=\d{8}$)/, '+9639').replace(/^00/, '+')
-  return /^\+[1-9]\d{7,14}$/.test(number) ? number : null
+  // \p{Cf}: the invisible direction marks that a number copied out of Arabic text carries.
+  const compact = text.replace(/[\s\-()\p{Cf}]/gu, '').replace(/^00/, '+')
+  const number = compact.replace(/^(\+963)?09(?=\d{8}$)/, '+9639')
+  return /^\+(?!9630)[1-9]\d{7,14}$/.test(number) ? number : null
 }

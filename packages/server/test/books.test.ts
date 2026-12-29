@@ -172,6 +172,19 @@ test('S0-a: the numbers of a device have no gaps and are never used twice', asyn
   assert.equal((await device.books()).device.nextSerial, 2)
 })
 
+test('a rate from a device whose clock is ahead is refused, so it cannot outrank later ones', async () => {
+  const device = await office.signIn('rami')
+  const send = (date: string, madeAt: string) => device.send('POST', '/api/rates', { id: randomUUID(), date, rate: '130', madeAt })
+  const before = (await device.books()).rates
+  for (const [date, madeAt] of [['2026-12-29', '2027-01-29T06:00:00Z'], ['2026-12-29', '2026-12-28T06:00:00Z'], ['2026-12-30', '2026-12-30T06:00:00Z']] as const) {
+    const answer = await send(date, madeAt)
+    assert.equal(answer.status, 422, madeAt)
+  }
+  assert.deepEqual((await device.books()).rates, before)
+  // Up to ten minutes is an ordinary difference between two clocks.
+  assert.equal((await send('2026-12-29', '2026-12-29T06:09:00Z')).status, 200)
+})
+
 test('the server believes nothing that a device calculated', async () => {
   const { ahmad, item } = names(office)
   const device = await office.signIn('rami')

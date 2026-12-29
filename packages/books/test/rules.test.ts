@@ -112,5 +112,9 @@ test('amounts in sentences, and WhatsApp numbers', () => {
   assert.equal(readWhatsApp('0900 000 000'), '+963900000000')
   assert.equal(readWhatsApp('00963900000000'), '+963900000000')
   assert.equal(readWhatsApp('+15550100000'), '+15550100000')
-  for (const wrong of ['', '0900', '900000000', 'رقم']) assert.equal(readWhatsApp(wrong), null, wrong)
+  // Copied out of Arabic text, a number carries invisible direction marks.
+  assert.equal(readWhatsApp('\u202a+963 900 000 000\u202c'), '+963900000000')
+  assert.equal(readWhatsApp('+963 0900 000 000'), '+963900000000')
+  assert.equal(readWhatsApp('009630900000000'), '+963900000000')
+  for (const wrong of ['', '0900', '900000000', 'رقم', '+9630110000000']) assert.equal(readWhatsApp(wrong), null, wrong)
 })
