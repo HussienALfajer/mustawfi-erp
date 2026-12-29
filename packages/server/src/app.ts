@@ -6,10 +6,11 @@ import { addCustomer, addItem, addRate, listCustomers, listItems, listRates } fr
 import { compareClocks, type Clock } from './clock.ts'
 import { inCompany, select } from './database.ts'
 import { cancelBill, listBills, nextSerial, postBill } from './posting.ts'
+import { rememberWrongClock, type Made, type Sender } from './document.ts'
 import { Refusal, refuse } from './refusal.ts'
 import { SignInLimit } from './sign-in-limit.ts'
-import { cancellationShape, customerShape, itemShape, moment, rateShape, savedBillShape, signInShape } from './shapes.ts'
-import { endSession, findSession, readToken, signIn, type Session } from './sign-in.ts'
+import { authorShape, cancellationShape, clockShape, customerShape, itemShape, rateShape, savedBillShape, signInShape } from './shapes.ts'
+import { endSessions, findSession, readToken, signIn, type Session } from './sign-in.ts'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -71,13 +72,14 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
   })
   app.setNotFoundHandler((_request, _reply) => refuse(404, 'no-such-address', '', 'هذا العنوان غير موجود.'))
 
-  const read = <T extends z.ZodType>(shape: T, request: FastifyRequest): z.output<T> => {
-    const parsed = shape.safeParse(request.body)
-    if (!parsed.success) throw new Refusal(400, parsed.error.issues.map((issue) => badRequest(issue.path.join('.'))))
+  // A clock that is wrong by years is itself a reason why a request cannot be understood, so it is named first.
+  const read = <T extends z.ZodType>(shape: T, body: unknown, clock: Clock): z.output<T> => {
+    const parsed = shape.safeParse(body)
+    if (!parsed.success) throw new Refusal(400, [...clock.warnings, ...parsed.error.issues.map((issue) => badRequest(issue.path.join('.')))])
     return parsed.data
   }
   const clockOf = (request: FastifyRequest): Clock => {
-    const sentAt = moment.safeParse(request.headers['device-time'])
+    const sentAt = clockShape.safeParse(request.headers['device-time'])
     if (!sentAt.success) throw new Refusal(400, [badRequest('device-time')])
     return compareClocks(new Date(sentAt.data), now())
   }
@@ -85,11 +87,19 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
     const session = sessions.get(request)!
     return inCompany(pool, session.company, mode, (db) => job(db, session))
   }
-  const write = <T extends z.ZodType>(shape: T, job: (db: pg.PoolClient, session: Session, body: z.output<T>, clock: Clock) => Promise<unknown>) =>
+  const write = <T extends z.ZodType<Made | { bill: Made }>>(shape: T, job: (db: pg.PoolClient, session: Sender, body: z.output<T>, clock: Clock) => Promise<unknown>) =>
     async (request: FastifyRequest) => {
-      const body = read(shape, request)
       const clock = clockOf(request)
-      return { saved: await books(request, 'write', (db, session) => job(db, session, body, clock)), warnings: clock.warnings }
+      const { userId: author, ...document } = read(authorShape, request.body, clock)
+      const body = read(shape, document, clock)
+      try {
+        return { saved: await books(request, 'write', (db, session) => job(db, { ...session, author }, body, clock)), warnings: clock.warnings }
+      } catch (error) {
+        if (error instanceof Refusal && error.problems.some((p) => p.code === 'wrong-clock')) {
+          await books(request, 'write', (db, session) => rememberWrongClock(db, session, 'bill' in body ? body.bill : body))
+        }
+        throw error
+      }
     }
 
   app.get('/api/health', { config: { open: true } }, async () => {
@@ -98,13 +108,13 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
   })
 
   app.post('/api/sign-in', { config: { open: true } }, async (request) => {
-    const body = read(signInShape, request)
-    const { warnings } = clockOf(request)
-    return { ...await signIn(pool, limit, body, request.ip, now()), warnings }
+    const clock = clockOf(request)
+    const body = read(signInShape, request.body, clock)
+    return { ...await signIn(pool, limit, body, request.ip, now()), warnings: clock.warnings }
   })
 
   app.post('/api/sign-out', async (request) => {
-    await books(request, 'write', (db, session) => endSession(db, readToken(request.headers.authorization)!, session.company, now()))
+    await books(request, 'write', (db, session) => endSessions(db, [readToken(request.headers.authorization)!], session.company, now()))
     return { signedOut: true }
   })
 

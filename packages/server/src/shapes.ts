@@ -10,11 +10,16 @@ const text = (max: number) => z.string().max(max).regex(/^[^\0\p{Surrogate}]*$/u
 const name = text(200).trim()
 const decimal = z.string().max(60)
 const day = z.string().refine(isDay)
-export const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))
+const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))
 const currency = z.enum(['SYP', 'USD'])
 const wholeNumber = z.int32().positive()
 
-export const signInShape = z.strictObject({ username: text(100), password: text(200), previousToken: z.string().regex(/^[\w-]{43}$/).nullable() })
+export const signInShape = z.strictObject({ username: text(100), password: text(200), previousTokens: z.array(z.string().regex(/^[\w-]{43}$/)).max(20) })
+
+/** In whose name something was made, next to the thing itself. */
+export const authorShape = z.looseObject({ userId: id })
+/** Any moment: a clock can be wrong by decades. */
+export const clockShape = z.iso.datetime()
 
 export const customerShape = z.strictObject({ id, name, whatsapp: text(40).nullable(), madeAt: moment })
 export const itemShape = z.strictObject({ id, name, unit: name, price: decimal, currency, madeAt: moment })

@@ -35,7 +35,7 @@ const covered: Record<string, () => Promise<void>> = {
   'POST /api/sign-in': async () => {
     // An unknown name and a wrong password get the same answer.
     const attempt = async (username: string) => {
-      const answer = await office.app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': office.clock.now.toISOString() }, payload: { username, password: 'wrong', previousToken: null } })
+      const answer = await office.app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': office.clock.now.toISOString() }, payload: { username, password: 'wrong', previousTokens: [] } })
       return withoutReference({ status: answer.statusCode, body: answer.json() })
     }
     assert.deepEqual(await attempt('nader'), await attempt('nobody'))

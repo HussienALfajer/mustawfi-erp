@@ -19,7 +19,7 @@ export interface Office {
   companies: [DemoCompany, DemoCompany]
   clock: { now: Date }
   log: string[]
-  signIn(username: string, previousToken?: string): Promise<Device>
+  signIn(username: string, ...previousTokens: string[]): Promise<Device>
   close(): Promise<void>
 }
 
@@ -37,10 +37,10 @@ export async function openOffice({ withoutRowSecurity = false } = {}): Promise<O
   const app = buildApp({ pool, now: () => clock.now, log: { write: (line) => void log.push(line) } })
   return {
     database, app, pool, companies, clock, log,
-    async signIn(username, previousToken) {
-      const answer = await app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': clock.now.toISOString() }, payload: { username, password, previousToken: previousToken ?? null } })
+    async signIn(username, ...previousTokens) {
+      const answer = await app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': clock.now.toISOString() }, payload: { username, password, previousTokens } })
       assert.equal(answer.statusCode, 200, answer.body)
-      return new Device(app, clock, answer.json().token, answer.json().device)
+      return new Device(app, clock, answer.json().token, answer.json().device, answer.json().userId)
     },
     async close() {
       await app.close()
@@ -79,20 +79,22 @@ export class Device {
   readonly clock: { now: Date }
   readonly token: string
   readonly number: number
+  readonly userId: string
   serial = 0
   /** How far the clock of this device is ahead of the right time, in milliseconds. */
   ahead = 0
 
-  constructor(app: FastifyInstance, clock: { now: Date }, token: string, number: number) {
+  constructor(app: FastifyInstance, clock: { now: Date }, token: string, number: number, userId: string) {
     this.app = app
     this.clock = clock
     this.token = token
     this.number = number
+    this.userId = userId
   }
 
   async send<T = object>(method: 'GET' | 'POST', url: string, payload?: object): Promise<Answer<T>> {
     const headers = { authorization: `Bearer ${this.token}`, 'device-time': this.now().toISOString() }
-    const answer = await this.app.inject({ method, url, headers, ...(payload && { payload }) })
+    const answer = await this.app.inject({ method, url, headers, ...(payload && { payload: { userId: this.userId, ...payload } }) })
     const { saved, warnings = [], ...rest } = answer.json()
     return { status: answer.statusCode, body: saved ?? rest, warnings }
   }

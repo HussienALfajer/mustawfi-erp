@@ -9,7 +9,9 @@ export interface Clock {
   now: Date
   /** The latest day a document may have. */
   today: Day
-  /** A moment written down by the device, corrected if its clock is wrong. */
+  /** Whether the clock of the device is wrong by more than the tolerance. */
+  wrong: boolean
+  /** A moment written down by the device, on the server's clock. For the order of things, also when the difference is small. */
   trueTime(madeAt: string): Date
   /** For the user, next to the answer. Empty when the clock is right. */
   warnings: Problem[]
@@ -24,8 +26,9 @@ export function compareClocks(sentAt: Date, now: Date): Clock {
   const wrong = ahead > tolerance || ahead < -tolerance
   return {
     now,
+    wrong,
     today: dayInSyria(wrong ? now : sentAt),
-    trueTime: (madeAt) => new Date(new Date(madeAt).getTime() - (wrong ? ahead : 0)), // not money: a time
+    trueTime: (madeAt) => new Date(new Date(madeAt).getTime() - ahead), // not money: a time
     warnings: wrong ? [{ code: 'wrong-clock', field: '', message: message(sentAt, now) }] : [],
   }
 }
@@ -40,13 +43,14 @@ export function requireMadeBefore(clock: Clock, madeAt: string): void {
 /** For what the program itself dates "today": corrections, cancellations and rates. */
 export function requireTrueDay(clock: Clock, madeAt: string): void {
   requireMadeBefore(clock, madeAt)
-  if (dayInSyria(clock.trueTime(madeAt)) !== dayInSyria(new Date(madeAt))) {
-    refuse(422, 'wrong-clock', 'madeAt', `تاريخ هذا الجهاز ليس تاريخ اليوم، فلم يُحفظ شيء. ${message(new Date(madeAt), clock.trueTime(madeAt))}`)
+  if (clock.wrong && dayInSyria(clock.trueTime(madeAt)) !== dayInSyria(new Date(madeAt))) {
+    refuse(422, 'wrong-clock', 'madeAt', `لم يُحفظ شيء، لأن التاريخ قد يكون خاطئًا. ${clock.warnings[0]!.message}`)
   }
 }
 
-function message(shown: Date, right: Date): string {
-  return `ساعة هذا الجهاز غير صحيحة: تُظهر ${inSyria(shown)} والصحيح ${inSyria(right)}. اضبط التاريخ والوقت.`
+/** Names both, because the one that is wrong can also be the server: a company may run its own. */
+function message(device: Date, server: Date): string {
+  return `ساعة هذا الجهاز (${inSyria(device)}) لا تطابق ساعة الخادم (${inSyria(server)}). اضبط الساعة غير الصحيحة منهما.`
 }
 
 /** 29/12/2026 09:05 */

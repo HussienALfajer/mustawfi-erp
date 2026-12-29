@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import type pg from 'pg'
 import { requireTrueDay, type Clock } from './clock.ts'
 import { select } from './database.ts'
+import { requireOwnAndFresh, type Made, type Sender } from './document.ts'
 import { refuse } from './refusal.ts'
 import type { Session } from './sign-in.ts'
 
@@ -36,28 +37,28 @@ export async function listRates(db: pg.PoolClient, { company }: Session, id: str
   return rows.map((r) => ({ id: r.id, date: r.date, rate: r.rate, madeAt: r.made_at.toISOString() }))
 }
 
-export async function addCustomer(db: pg.PoolClient, session: Session, sent: Customer): Promise<Customer> {
+export async function addCustomer(db: pg.PoolClient, session: Sender, sent: Customer): Promise<Customer> {
   requireVisible(sent.name, 'name', 'أدخل الاسم.')
   const whatsapp = sent.whatsapp?.trim() ? readWhatsApp(sent.whatsapp) : null
   if (sent.whatsapp?.trim() && !whatsapp) refuse(422, 'bad-whatsapp', 'whatsapp', 'رقم واتساب غير صحيح. اكتبه مثل 0900000000 أو مع رمز الدولة.')
   const card = { ...sent, whatsapp, madeAt: new Date(sent.madeAt).toISOString() }
-  return addOnce(card, () => listCustomers(db, session, card.id), () => db.query(
+  return addOnce(db, session, card, () => listCustomers(db, session, card.id), () => db.query(
     'insert into customers (company_id, user_id, device, id, name, whatsapp, made_at) values ($1, $2, $3, $4, $5, $6, $7)',
     [session.company, session.user, session.device, card.id, card.name, card.whatsapp, card.madeAt]))
 }
 
-export async function addItem(db: pg.PoolClient, session: Session, sent: Item): Promise<Item> {
+export async function addItem(db: pg.PoolClient, session: Sender, sent: Item): Promise<Item> {
   requireVisible(sent.name, 'name', 'أدخل الاسم.')
   requireVisible(sent.unit, 'unit', 'أدخل الوحدة، مثل قطعة أو كيلو.')
   const card = { ...sent, price: readPrice(sent.price, 'price'), madeAt: new Date(sent.madeAt).toISOString() }
-  return addOnce(card, () => listItems(db, session, card.id), () => db.query(
+  return addOnce(db, session, card, () => listItems(db, session, card.id), () => db.query(
     'insert into items (company_id, user_id, device, id, name, unit, price, currency, made_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
     [session.company, session.user, session.device, card.id, card.name, card.unit, card.price, card.currency, card.madeAt]))
 }
 
-export async function addRate(db: pg.PoolClient, session: Session, sent: Rate, clock: Clock): Promise<Rate> {
+export async function addRate(db: pg.PoolClient, session: Sender, sent: Rate, clock: Clock): Promise<Rate> {
   const card = { ...sent, rate: readPrice(sent.rate, 'rate'), madeAt: new Date(sent.madeAt).toISOString() }
-  return addOnce(card, () => listRates(db, session, card.id), () => {
+  return addOnce(db, session, card, () => listRates(db, session, card.id), () => {
     requireTrueDay(clock, card.madeAt)
     if (!isDay(card.date) || card.date > dayInSyria(new Date(card.madeAt))) refuse(422, 'bad-date', 'date', 'أدخل تاريخًا صحيحًا ليس بعد اليوم.')
     return db.query(
@@ -78,9 +79,11 @@ function readPrice(text: string, field: string): string {
   return value.toString()
 }
 
-async function addOnce<T>(card: T, find: () => Promise<T[]>, insert: () => Promise<unknown>): Promise<T> {
+async function addOnce<T extends Made>(db: pg.PoolClient, session: Sender, card: T, find: () => Promise<T[]>, insert: () => Promise<unknown>): Promise<T> {
   const [existing] = await find()
-  if (!existing) await insert()
-  else if (!isDeepStrictEqual(existing, card)) refuse(409, 'id-reused', 'id', 'سبق حفظ بيانات مختلفة بالمعرّف نفسه. أعد المحاولة من جديد.')
+  if (!existing) {
+    await requireOwnAndFresh(db, session, card)
+    await insert()
+  } else if (!isDeepStrictEqual(existing, card)) refuse(409, 'id-reused', 'id', 'سبق حفظ بيانات مختلفة بالمعرّف نفسه. أعد المحاولة من جديد.')
   return (await find())[0]!
 }

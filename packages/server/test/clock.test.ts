@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
-import { names, openOffice, type Answer, type Device, type Office } from './office.ts'
+import pg from 'pg'
+import { names, openOffice, password, type Answer, type Device, type Office } from './office.ts'
 
 const minutes = 60_000
 const hours = 60 * minutes
@@ -37,7 +38,7 @@ test('more than ten minutes ahead or behind gets a warning with both times, on e
   }
   const slow = await device(-25 * hours)
   assert.equal((await slow.send('GET', '/api/books')).warnings[0]!.message,
-    'ساعة هذا الجهاز غير صحيحة: تُظهر 28/12/2026 08:00 والصحيح 29/12/2026 09:00. اضبط التاريخ والوقت.')
+    'ساعة هذا الجهاز (28/12/2026 08:00) لا تطابق ساعة الخادم (29/12/2026 09:00). اضبط الساعة غير الصحيحة منهما.')
 })
 
 test('a bill made offline and sent much later is not taken for a wrong clock', async () => {
@@ -65,8 +66,35 @@ test('a cancellation, a correction and a rate are refused from a device that has
   const books = await good.books()
   assert.equal(books.bills.find((b) => b.bill.id === bill.id)!.reversal, null)
   assert.ok(books.rates.every((r) => r.rate !== '130'))
-  // Once the clock is set, the same work goes through.
+  // Once the clock is set, the work can be done again.
   assert.equal((await good.send('POST', '/api/cancellations', good.cancellation(bill.id))).status, 200)
+})
+
+test('what was refused because of a wrong clock is not accepted later with its wrong day', async () => {
+  const { ahmad, item } = names(office)
+  for (const ahead of [-24 * hours, 24 * hours]) {
+    const one = await device(0)
+    const { bill } = await one.save({ customerId: ahmad, date: '2026-12-20', lines: [[item, '1', '500']] })
+    one.ahead = ahead
+    const { date, madeAt } = one.cancellation('')
+    const draft = one.draft({ customerId: ahmad, lines: [[item, '1', '400']], corrects: { billId: bill.id, reason: '' } })
+    const [cancellation, card] = [randomUUID(), randomUUID()]
+    const requests = [
+      () => one.send('POST', '/api/cancellations', { id: cancellation, billId: bill.id, date, reason: '', madeAt }),
+      () => one.send('POST', '/api/rates', { id: card, date, rate: '130', madeAt }),
+      () => one.sendBill(draft),
+    ]
+    for (const request of requests) assert.equal((await request()).status, 422)
+    // The clock is set, and the device sends the same requests again, two days later.
+    one.ahead = 0
+    office.clock.now = new Date(start.getTime() + 48 * hours)
+    for (const request of requests) assert.deepEqual(outcome(await request()), [409, 'made-with-wrong-clock'])
+    assert.equal((await one.books()).bills.find((b) => b.bill.id === bill.id)!.reversal, null)
+    // The same bill, confirmed again by the user, has a new time and is saved.
+    const again = await one.sendBill({ ...draft, date: one.cancellation('').date, madeAt: one.now().toISOString() })
+    assert.equal(again.status, 200)
+  }
+  office.clock.now = start
 })
 
 test('a bill dated tomorrow by a clock that is ahead is refused, and the clock is named', async () => {
@@ -93,6 +121,41 @@ test('a rate cannot be dated after the day on which it was entered', async () =>
   const send = (date: string, madeAt: string) => one.send('POST', '/api/rates', { id: randomUUID(), date, rate: '130', madeAt })
   assert.deepEqual(outcome(await send('2026-12-30', '2026-12-29T06:00:00Z')), [422, 'bad-date'])
   assert.deepEqual(outcome(await send('2026-12-29', '2026-12-28T06:00:00Z')), [422, 'bad-date'])
+})
+
+test('eight minutes of difference are no reason to warn, but do not change the order either', async () => {
+  const { ahmad, item } = names(office)
+  const [fast, right] = [await device(8 * minutes), await device(0)]
+  const noon = office.clock.now = new Date(start.getTime() + 3 * hours) // after the rates of the tests above
+  assert.equal((await rate(fast, '1250')).status, 200)
+  const first = await fast.save({ customerId: ahmad, lines: [[item, '1', '500']] })
+  office.clock.now = new Date(noon.getTime() + 3 * minutes)
+  assert.equal((await rate(right, '125')).status, 200)
+  const second = await right.save({ customerId: ahmad, lines: [[item, '1', '500']] })
+  await fast.send('POST', '/api/cancellations', fast.cancellation(first.bill.id))
+  const { rates, bills } = await right.books()
+  assert.equal(rates[0]!.rate, '125')
+  const order = bills.map((b) => b.bill.id)
+  assert.ok(order.indexOf(first.bill.id) < order.indexOf(second.bill.id))
+  // What the device wrote stays as it was; the corrected time is kept next to it.
+  const owner = new pg.Client({ connectionString: office.database.ownerUrl })
+  await owner.connect()
+  const times = await owner.query(`select made_at, true_time from bills where id = $1 union all select made_at, true_time from reversals where bill_id = $1`, [first.bill.id])
+  await owner.end()
+  assert.deepEqual(times.rows, [
+    { made_at: new Date(noon.getTime() + 8 * minutes), true_time: noon },
+    { made_at: new Date(noon.getTime() + 11 * minutes), true_time: office.clock.now },
+  ])
+  office.clock.now = start
+})
+
+test('a device whose clock is wrong by decades is told about the clock', async () => {
+  const one = await device(0)
+  one.ahead = Date.parse('1970-01-01T00:00:00Z') - start.getTime()
+  assert.equal((await one.send('GET', '/api/books')).warnings[0]!.code, 'wrong-clock')
+  assert.deepEqual(outcome(await one.send('POST', '/api/cancellations', one.cancellation(randomUUID()))), [400, 'wrong-clock'])
+  const signIn = await office.app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': one.now().toISOString() }, payload: { username: 'rami', password, previousTokens: [] } })
+  assert.deepEqual([signIn.statusCode, signIn.json().warnings[0].code], [200, 'wrong-clock'])
 })
 
 test('something that was made later than now is refused, also when the clock was set right in between', async () => {

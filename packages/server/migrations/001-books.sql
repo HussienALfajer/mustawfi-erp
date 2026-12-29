@@ -89,6 +89,15 @@ create table rates (
   foreign key (company_id, device) references devices
 );
 
+-- What was refused because the device had a wrong clock. Sent again with the clock set right, it would
+-- look like something that was made on that wrong day and sent late.
+create table wrong_clock_refusals (
+  company_id uuid not null references companies,
+  id uuid not null,
+  made_at timestamptz not null,
+  primary key (company_id, id, made_at)
+);
+
 -- Legal wording changes by circular, so it is dated data. The same for every company.
 create table legal_texts (
   key text not null,
@@ -327,16 +336,20 @@ declare
   name text;
 begin
   foreach name in array array['users', 'devices', 'sessions', 'customers', 'items', 'rates', 'bills', 'bill_lines',
-                              'reversals', 'entries', 'entry_lines'] loop
+                              'reversals', 'entries', 'entry_lines', 'wrong_clock_refusals'] loop
     execute format('alter table %I enable row level security', name);
     execute format('create policy own_company on %I using (company_id = current_company())', name);
   end loop;
 end $$;
 
 -- At sign-in the company is not known yet, so these two look across companies, one exact match each.
-create function find_user(wanted text) returns table (company_id uuid, user_id uuid, password text)
+-- known_device: a device on which this same user has signed in before, shown by one of its tokens.
+create function find_user(wanted text, tokens bytea[]) returns table (company_id uuid, user_id uuid, password text, known_device text)
 language sql stable security definer set search_path = public, pg_temp as
-  $$ select u.company_id, u.id, u.password from users u where u.username = wanted $$;
+  $$ select u.company_id, u.id, u.password,
+       (select u.company_id || ' ' || max(s.device) from sessions s where s.token_hash = any (tokens) and s.company_id = u.company_id and s.user_id = u.id
+        having count(*) > 0)
+     from users u where u.username = wanted $$;
 -- It notes at most once an hour that a session is in use.
 create function find_session(wanted bytea, at timestamptz) returns table (company_id uuid, user_id uuid, device integer)
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -353,16 +366,23 @@ begin
   end if;
   return query select found.company_id, found.user_id, found.device;
 end $$;
--- Ends a session of this company, if it has not ended, and tells which device it belonged to.
-create function end_session(wanted bytea, company uuid, at timestamptz) returns integer
-language sql security definer set search_path = public, pg_temp as
-  $$ update sessions set ended_at = coalesce(ended_at, at) where token_hash = wanted and company_id = company returning device $$;
-revoke execute on function find_user, find_session, end_session from public;
-grant execute on function find_user, find_session, end_session to mustawfi_app;
+-- Finds the device of this company to which the first known token belongs, and ends all its sessions.
+create function end_sessions(tokens bytea[], company uuid, at timestamptz) returns integer
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  found_device integer;
+begin
+  select s.device into found_device from sessions s where s.token_hash = any (tokens) and s.company_id = company
+    order by array_position(tokens, s.token_hash) limit 1;
+  update sessions s set ended_at = at where s.company_id = company and s.device = found_device and s.ended_at is null;
+  return found_device;
+end $$;
+revoke execute on function find_user, find_session, end_sessions from public;
+grant execute on function find_user, find_session, end_sessions to mustawfi_app;
 
 -- The server can add and read. It has no right to update or delete anything; only the two functions
 -- above change a session.
-grant select on companies, devices, customers, items, rates, legal_texts, bills, bill_lines, reversals, entries, entry_lines
-  to mustawfi_app;
+grant select on companies, devices, customers, items, rates, legal_texts, bills, bill_lines, reversals, entries, entry_lines,
+  wrong_clock_refusals to mustawfi_app;
 grant select (company_id, id, username, name) on users to mustawfi_app;
-grant insert on devices, sessions, customers, items, rates, bills, bill_lines, reversals, entries, entry_lines to mustawfi_app;
+grant insert on devices, sessions, customers, items, rates, bills, bill_lines, reversals, entries, entry_lines, wrong_clock_refusals to mustawfi_app;

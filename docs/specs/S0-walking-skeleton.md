@@ -219,8 +219,9 @@ Also the six lessons in [stack](../engineering/stack.md#what-the-proof-taught-us
 | Rate changed on the bill after lines were entered | Proposed prices are recalculated. A price the seller typed stays, and is marked |
 | Same customer name added on two devices | Two cards; both are kept. A warning appears when the name is already on the device. Merging is `PTY-18` |
 | WhatsApp number or rate changed on two devices | Both values stay in the history; the later one applies |
-| The device's clock is wrong | The server records its own time as well, and warns when they differ by more than 10 minutes. If the device has the wrong day, a correction, a cancellation or a new rate is refused until the clock is set, because the program dates those itself |
-| Wrong password again and again | After 10 wrong attempts in 15 minutes, that user cannot sign in from that address until the time given in the message |
+| The device's clock is wrong | The server records its own time as well, and warns when they differ by more than 10 minutes. If the device has the wrong day, a correction, a cancellation or a new rate is refused until the clock is set, because the program dates those itself. What was refused is confirmed again by the user, with a new time |
+| Two people use one device | It keeps one number series. What one made and could not send is saved only when that person signs in again, never in the other's name |
+| Wrong password again and again | After 10 wrong attempts in 15 minutes, that user cannot sign in from that address until the time given in the message. An unknown device is also refused after 30 wrong attempts from its address or 100 on that name. A device where the user has signed in before has only its own 10 |
 | Not used for 30 days, or signed in 180 days ago | The device asks to sign in again, and keeps its number and its series |
 | Local data of a browser was erased | The device signs in again and gets a new device number; the old series is not continued. Unsent bills on it are lost, so unsent bills are always visible |
 | Signed in to company A, asks for data of company B by any route | Nothing is returned, and the answer does not reveal that it exists |

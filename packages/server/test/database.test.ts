@@ -104,6 +104,9 @@ test('an entry that balances but says something else than its bill cannot be com
     insert into entry_lines select company_id, '${id}', kind, position, account, customer_id, side, currency, amount, rate, base from wanted;
     ${after}; commit`).finally(() => owner.query('rollback'))
   const contradiction = /contradicts itself/
+  const rebalance = `delete from wanted where account = 'rounding';
+    insert into wanted select company_id, bill_id, 'bill', 40, 'rounding', null, case when off > 0 then 'credit' else 'debit' end, 'SYP', abs(off), 1, abs(off)
+      from (select company_id, bill_id, sum(case side when 'debit' then base else -base end) as off from wanted group by 1, 2) as x where off <> 0`
   // Every change keeps the entry in balance, so only the comparison with the bill can notice it.
   for (const change of [
     `update wanted set amount = amount + 1, base = round((amount + 1) * rate, 2) where account in ('sales', 'customers')`,
@@ -111,7 +114,12 @@ test('an entry that balances but says something else than its bill cannot be com
     `update wanted set customer_id = '${nour}' where account = 'customers'`,
     `update wanted set currency = 'SYP', amount = base, rate = 1 where account = 'cash-usd'`,
     `update wanted set amount = amount + 1, base = round((amount + 1) * rate, 2) where account in ('sales', 'cash-usd')`,
+    // A dollar line at another rate than the bill's, with the difference moved to the rounding in pounds.
+    `update wanted set rate = rate + 1, base = round(amount * (rate + 1), 2) where account = 'sales'; ${rebalance}`,
   ]) await assert.rejects(post(change), contradiction, change)
+  await assert.rejects(owner.query(`${document.replace('kind, date from entries', "kind, date - 1 from entries")}
+    insert into entry_lines select company_id, '${id}', kind, position, account, customer_id, side, currency, amount, rate, base from wanted; commit`)
+    .finally(() => owner.query('rollback')), contradiction, 'the entry on another day than the bill')
 
   const reversal = (change: string) => `
     insert into reversals (company_id, id, bill_id, date, reason, made_at, true_time, user_id, device)

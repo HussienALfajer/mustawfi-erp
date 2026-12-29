@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import type pg from 'pg'
 import { requireMadeBefore, requireTrueDay, type Clock } from './clock.ts'
 import { select } from './database.ts'
+import { requireOwnAndFresh, type Sender } from './document.ts'
 import { Refusal, refuse } from './refusal.ts'
 import type { Session } from './sign-in.ts'
 
@@ -35,7 +36,7 @@ export interface PostedBill {
  * Puts a bill in the books, together with the reversal of the bill it corrects, if any. The caller
  * holds the company's lock and one transaction, so all of it is kept or none.
  */
-export async function postBill(db: pg.PoolClient, session: Session, sent: { bill: BillInput; result: BillResult }, clock: Clock): Promise<PostedBill> {
+export async function postBill(db: pg.PoolClient, session: Sender, sent: { bill: BillInput; result: BillResult }, clock: Clock): Promise<PostedBill> {
   // First of all: is it in the books already? Then it stays there, whatever the rules say today.
   const [existing] = await listBills(db, session, sent.bill.id)
   if (existing) {
@@ -43,6 +44,7 @@ export async function postBill(db: pg.PoolClient, session: Session, sent: { bill
     refuse(409, 'id-reused', 'id', 'سبق حفظ فاتورة مختلفة بالمعرّف نفسه. افتح فاتورة جديدة وأعد المحاولة.')
   }
 
+  await requireOwnAndFresh(db, session, sent.bill)
   const answer = calculateBill(sent.bill)
   if (!answer.bill) throw new Refusal(422, answer.problems)
   const { bill, result } = answer
@@ -84,13 +86,14 @@ export async function postBill(db: pg.PoolClient, session: Session, sent: { bill
 }
 
 /** Reverses a bill without a replacement. */
-export async function cancelBill(db: pg.PoolClient, session: Session, sent: Cancellation, clock: Clock): Promise<PostedBill> {
+export async function cancelBill(db: pg.PoolClient, session: Sender, sent: Cancellation, clock: Clock): Promise<PostedBill> {
   const cancellation = { ...sent, madeAt: new Date(sent.madeAt).toISOString() }
   const [existing] = await listBills(db, session, cancellation.billId)
   if (existing?.reversal?.id === cancellation.id) {
     const { replacementId, userId, entry, ...before } = existing.reversal
     if (replacementId === null && isDeepStrictEqual(before, cancellation)) return existing
   }
+  await requireOwnAndFresh(db, session, cancellation)
   requireTrueDay(clock, cancellation.madeAt)
   if (cancellation.date !== dayInSyria(new Date(cancellation.madeAt))) {
     refuse(422, 'correction-date', 'date', 'تاريخ التصحيح أو الإلغاء هو يوم إجرائه نفسه.')

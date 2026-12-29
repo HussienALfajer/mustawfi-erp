@@ -34,34 +34,31 @@ const nobody = hashPassword(randomBytes(16).toString('hex'))
 export interface SignInRequest {
   username: string
   password: string
-  /** The last session of this device, also when it has ended. With it the device keeps its number and its series. */
-  previousToken: string | null
+  /** The sessions that this device has had, newest first, also when they have ended. With them it keeps its number and its series. */
+  previousTokens: string[]
 }
 
 /** Signs in. A device that brings no session of this company is a new one, with a number series of its own. */
-export async function signIn(pool: pg.Pool, limit: SignInLimit, { username, password, previousToken }: SignInRequest, address: string, now: Date): Promise<{ token: string; device: number }> { // not money: a device number
-  const attempt = limit.begin(username, address, now)
-  const check = async () => {
-    const [found] = await select<{ company_id: string; user_id: string; password: string }>(pool, 'select * from find_user($1)', [username])
-    // An unknown name takes as long as a wrong password, so the time does not tell which names exist.
-    const correct = await matches(password, found?.password ?? (await nobody))
-    return correct ? found : undefined
-  }
-  const user = await check().catch((error) => {
+export async function signIn(pool: pg.Pool, limit: SignInLimit, { username, password, previousTokens }: SignInRequest, address: string, now: Date): Promise<{ token: string; userId: string; device: number }> { // not money: a device number
+  const [found] = await select<{ company_id: string; user_id: string; password: string; known_device: string | null }>(pool,
+    'select * from find_user($1, $2)', [username, previousTokens.map(hashToken)])
+  const attempt = limit.begin(username, address, found?.known_device ?? null, now)
+  // An unknown name takes as long as a wrong password, so the time does not tell which names exist.
+  const correct = await matches(password, found?.password ?? (await nobody)).catch((error) => {
     attempt.forgive()
     throw error
   })
-  if (!user) refuse(401, 'wrong-sign-in', 'password', 'اسم المستخدم أو كلمة المرور غير صحيحة.')
+  if (!found || !correct) refuse(401, 'wrong-sign-in', 'password', 'اسم المستخدم أو كلمة المرور غير صحيحة.')
   attempt.forgive()
 
   const token = randomBytes(32).toString('base64url')
-  const device = await inCompany(pool, user.company_id, 'write', async (db) => {
-    const number = (previousToken && await endSession(db, previousToken, user.company_id, now)) || await registerDevice(db, user)
+  const device = await inCompany(pool, found.company_id, 'write', async (db) => {
+    const number = await endSessions(db, previousTokens, found.company_id, now) ?? await registerDevice(db, found)
     await db.query('insert into sessions (token_hash, company_id, user_id, device, started_at, seen_at) values ($1, $2, $3, $4, $5, $5)',
-      [hashToken(token), user.company_id, user.user_id, number, now])
+      [hashToken(token), found.company_id, found.user_id, number, now])
     return number
   })
-  return { token, device }
+  return { token, userId: found.user_id, device }
 }
 
 async function registerDevice(db: pg.PoolClient, user: { company_id: string; user_id: string }) {
@@ -71,9 +68,12 @@ async function registerDevice(db: pg.PoolClient, user: { company_id: string; use
   return device!.number
 }
 
-/** Ends a session of this company and returns its device, or null when there is no such session. */
-export async function endSession(db: pg.PoolClient, token: string, company: string, now: Date) {
-  const [ended] = await select<{ device: number | null }>(db, 'select end_session($1, $2, $3) as device', [hashToken(token), company, now]) // not money: a device number
+/**
+ * Ends every session of the device to which one of these tokens belongs in this company, and returns
+ * its number, or null when there is none. Two copies of one device must not both give out its numbers.
+ */
+export async function endSessions(db: pg.PoolClient, tokens: string[], company: string, now: Date) {
+  const [ended] = await select<{ device: number | null }>(db, 'select end_sessions($1, $2, $3) as device', [tokens.map(hashToken), company, now]) // not money: a device number
   return ended!.device
 }
 
