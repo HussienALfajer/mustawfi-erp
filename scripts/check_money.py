@@ -1,9 +1,10 @@
 """Money never touches a binary fraction (docs/engineering/stack.md, lesson 1).
 
 Amounts, prices, quantities and rates go through the Decimal class of packages/books, travel as text
-in JSON and are `numeric` in the database. This rejects, in the program's code, every way of making or
-declaring a JavaScript number, unless the line says `// not money: <what it is>`. In migrations it
-rejects inexact and fixed-scale types.
+in JSON and are `numeric` in the database. This rejects, in the program's code, the usual ways of making,
+declaring or calculating with a JavaScript number, unless the line says `// not money: <what it is>`. In
+migrations it rejects inexact and fixed-scale types. It reads lines, not types, so it is a net and not a
+proof: rows from the database are untyped, and unusual spelling can slip through.
 """
 import re
 import subprocess

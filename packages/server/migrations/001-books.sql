@@ -227,7 +227,8 @@ begin
 end $$;
 
 -- Nor does a posted document grow: its lines and its entry are written in the transaction that writes
--- the document itself. xmin is the transaction that wrote a row.
+-- the document itself. xmin is the transaction that wrote a row. A row written inside a savepoint has
+-- an id of its own there, so a bill and its lines must not be split by one.
 create function refuse_late_line() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
