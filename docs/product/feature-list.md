@@ -12,7 +12,7 @@ Written on 2026-12-28. **546 features in 38 modules.** This is the full target s
 1. Money, rates and quantities are exact decimals. An entry must balance exactly.
 2. Posted documents are reversed, never erased. Issued tax invoices are immutable.
 3. Tax rates, brackets, insurance limits and legal texts are dated settings, never constants in code.
-4. Domestic documents show pounds only. Foreign reference prices stay internal. Import and export documents may use foreign currency.
+4. Domestic documents are in pounds by default. A bill or payment in foreign currency is possible after a warning about the pounds-only circulars (decision D17). Foreign reference prices stay internal.
 5. Every screen works in Arabic (right to left), by keyboard, and on slow hardware. Every error says what happened and what to do.
 6. Permissions apply everywhere, including exports, API, AI answers and offline copies.
 7. Reading, printing and exporting keep working after a subscription ends.
