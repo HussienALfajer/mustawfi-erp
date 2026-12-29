@@ -8,7 +8,7 @@ The idea in one line: **the owner decides what and approves it; Claude chooses h
 
 | Gate | Done when | State on 2026-12-29 |
 |---|---|---|
-| 1. Decisions | O1 to O4 in [../decisions.md](../decisions.md) are settled | open |
+| 1. Decisions | O1 to O4 in [../decisions.md](../decisions.md) are settled | done on 2026-12-29 (D11 to D14) |
 | 2. Repository | Public GitHub repo, Claude GitHub App, cloud environment | repo created; app and environment open |
 | 3. Walking skeleton | One bill goes from screen to balanced entry to report, offline and online, with the checks extended to code and a `verify` skill | not started; `scripts/check.sh`, CI and branch rules exist and cover documents only |
 | 4. Projects | Threads in the cloud build approved specs, a few at a time | waits for 3 |

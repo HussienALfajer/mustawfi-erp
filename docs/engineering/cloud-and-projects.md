@@ -47,7 +47,7 @@ Owner steps are marked; Claude does the rest and shows the result.
 7. **Owner:** create the project, choose this repository and the `mustawfi` environment, set threads and coordinator to Opus 5.6 at medium, and paste the instructions below.
 8. Send one small real task. Read the pull request together. Only then send two or three.
 
-The cloud machine has about 4 processors, 16 GB of memory and 30 GB of disk, runs Ubuntu, and comes with Node, Python, Java, Go, Rust, PHP, Docker, PostgreSQL 16, Redis and Chrome. .NET and Flutter are not preinstalled. This is one of the criteria for the stack (O4).
+The cloud machine has about 4 processors, 16 GB of memory and 30 GB of disk, runs Ubuntu, and comes with Node, Python, Java, Go, Rust, PHP, Docker, PostgreSQL 16, Redis and Chrome. Everything the chosen [stack](stack.md) needs is preinstalled.
 
 ## Project instructions, ready to paste after step 5
 

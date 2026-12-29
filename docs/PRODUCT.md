@@ -39,6 +39,6 @@ When two of them collide, the higher one wins.
 
 ## How to use the scope
 
-[product/feature-list.md](product/feature-list.md) holds 546 features in 38 modules and nine rules that apply to every module. It is a destination, not a plan: it has no order on purpose. Order comes from [decisions.md](decisions.md) (first segment, version 1) and from the requirements R1 to R20 in [research/comparison-and-requirements.md](research/comparison-and-requirements.md).
+[product/feature-list.md](product/feature-list.md) holds 546 features in 38 modules and nine rules that apply to every module. It is a destination, not a plan: it has no order on purpose. The order is in [product/build-order.md](product/build-order.md); version 1 is the end of its stage 4 (D13). What each part must achieve comes from the requirements R1 to R20 in [research/comparison-and-requirements.md](research/comparison-and-requirements.md).
 
 A feature is ready to build when it has an approved spec in `docs/specs/`. A line in the feature list is not a spec.
