@@ -2,7 +2,7 @@ import type { Problem } from '@mustawfi/books'
 
 /** The server understood and says no. The message goes to the user; nothing was saved. */
 export class Refusal extends Error {
-  readonly status: 400 | 401 | 404 | 409 | 422
+  readonly status: 400 | 401 | 404 | 409 | 422 | 429
   readonly problems: Problem[]
 
   constructor(status: Refusal['status'], problems: Problem[]) {

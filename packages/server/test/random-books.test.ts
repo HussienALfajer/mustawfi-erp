@@ -31,13 +31,22 @@ test('I2, I4, I5, I7, I9 over random books', async (t) => {
   const devices = [await office.signIn('rami'), await office.signIn('salma'), await office.signIn('rami')]
   const sent = new Map<string, BillInput>()
   const open: string[] = []
+  let renewed = 0
 
   const seed = process.env.SEED ? parseInt(process.env.SEED, 10) : randomInt(2 ** 31)
   t.diagnostic(`to repeat this run: SEED=${seed}`)
   const events = await fc.sample(event, { seed, numRuns: 600 })
   for (const { bill, device: d, customer, daysBack, hoursLater, act, pick } of events) {
-    const device = devices[d]!
     office.clock.now = new Date(office.clock.now.getTime() + hoursLater * 3_600_000)
+    // The books run over more than a year, and a session ends in between. The device keeps its series.
+    if ((await devices[d]!.send('GET', '/api/books')).status === 401) {
+      const { number, serial, token } = devices[d]!
+      devices[d] = await office.signIn('rami', token)
+      assert.equal(devices[d]!.number, number)
+      devices[d]!.serial = serial
+      renewed++
+    }
+    const device = devices[d]!
     const target = open[pick % (open.length || 1)]
     if (act === 'rate') {
       const { date, madeAt } = device.cancellation('')
@@ -66,6 +75,9 @@ test('I2, I4, I5, I7, I9 over random books', async (t) => {
     open.push(complete.id)
   }
 
+  assert.ok(renewed > 0)
+  devices[0] = await office.signIn('rami', devices[0]!.token)
+  devices[1] = await office.signIn('rami', devices[1]!.token)
   const { bills } = await devices[0]!.books()
   assert.ok(bills.length > 300 && bills.some((b) => b.reversal?.replacementId) && bills.some((b) => b.reversal && !b.reversal.replacementId))
 

@@ -9,7 +9,7 @@
 | Money never becomes a JavaScript number or an inexact column | `scripts/check_money.py`, `packages/server/test/database.test.ts` |
 | A promise that nobody waits for is an error, because it hides failed queries and lets a test pass without running | `biome.json` |
 
-Not yet: everything on a screen, I10, E10, S0-c on the device, and the warning when a device's clock differs from the server's by more than 10 minutes.
+Not yet: everything on a screen, I10, E10, and S0-c on the device. The server sends the warning about a wrong device clock; showing it comes with the screen.
 
 An accounting system has an advantage: most of what must be true can be stated exactly. We use that. A feature is done when a check proves it, not when it looks right.
 

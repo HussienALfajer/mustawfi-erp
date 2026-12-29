@@ -19,7 +19,7 @@ export interface Office {
   companies: [DemoCompany, DemoCompany]
   clock: { now: Date }
   log: string[]
-  signIn(username: string): Promise<Device>
+  signIn(username: string, previousToken?: string): Promise<Device>
   close(): Promise<void>
 }
 
@@ -37,8 +37,8 @@ export async function openOffice({ withoutRowSecurity = false } = {}): Promise<O
   const app = buildApp({ pool, now: () => clock.now, log: { write: (line) => void log.push(line) } })
   return {
     database, app, pool, companies, clock, log,
-    async signIn(username) {
-      const answer = await app.inject({ method: 'POST', url: '/api/sign-in', payload: { username, password } })
+    async signIn(username, previousToken) {
+      const answer = await app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': clock.now.toISOString() }, payload: { username, password, previousToken: previousToken ?? null } })
       assert.equal(answer.statusCode, 200, answer.body)
       return new Device(app, clock, answer.json().token, answer.json().device)
     },
@@ -58,6 +58,7 @@ export function names({ companies: [{ customers, items }] }: Office) {
 export interface Answer<T> {
   status: number
   body: T & { problems: Problem[]; reference: string }
+  warnings: Problem[]
 }
 
 export interface Books {
@@ -79,6 +80,8 @@ export class Device {
   readonly token: string
   readonly number: number
   serial = 0
+  /** How far the clock of this device is ahead of the right time, in milliseconds. */
+  ahead = 0
 
   constructor(app: FastifyInstance, clock: { now: Date }, token: string, number: number) {
     this.app = app
@@ -88,8 +91,15 @@ export class Device {
   }
 
   async send<T = object>(method: 'GET' | 'POST', url: string, payload?: object): Promise<Answer<T>> {
-    const answer = await this.app.inject({ method, url, headers: { authorization: `Bearer ${this.token}` }, ...(payload && { payload }) })
-    return { status: answer.statusCode, body: answer.json() }
+    const headers = { authorization: `Bearer ${this.token}`, 'device-time': this.now().toISOString() }
+    const answer = await this.app.inject({ method, url, headers, ...(payload && { payload }) })
+    const { saved, warnings = [], ...rest } = answer.json()
+    return { status: answer.statusCode, body: saved ?? rest, warnings }
+  }
+
+  /** What this device believes the time is. */
+  now(): Date {
+    return new Date(this.clock.now.getTime() + this.ahead)
   }
 
   async books(): Promise<Books> {
@@ -104,13 +114,13 @@ export class Device {
       id: randomUUID(),
       device: this.number,
       serial: this.serial + 1,
-      madeAt: this.clock.now.toISOString(),
-      date: dayInSyria(this.clock.now),
+      madeAt: this.now().toISOString(),
+      date: dayInSyria(this.now()),
       customerId: null,
       currency: 'SYP',
       rate: '121.50',
       rounding: null,
-      dollarWarning: { textFrom: '2026-12-16', shownAt: this.clock.now.toISOString() },
+      dollarWarning: { textFrom: '2026-12-16', shownAt: this.now().toISOString() },
       corrects: null,
       paid: { SYP: '0', USD: '0' },
       ...rest,
@@ -133,7 +143,7 @@ export class Device {
   }
 
   cancellation(billId: string) {
-    return { id: randomUUID(), billId, date: dayInSyria(this.clock.now), reason: '', madeAt: this.clock.now.toISOString() }
+    return { id: randomUUID(), billId, date: dayInSyria(this.now()), reason: '', madeAt: this.now().toISOString() }
   }
 }
 

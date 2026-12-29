@@ -7,14 +7,15 @@ import { z } from 'zod'
 const id = z.uuid().toLowerCase()
 // PostgreSQL cannot store a zero character, and half a surrogate pair would come back changed.
 const text = (max: number) => z.string().max(max).regex(/^[^\0\p{Surrogate}]*$/u) // not money: a length
-const name = text(200).trim().min(1)
+// A name of nothing but spaces or invisible direction marks could not be seen or searched for.
+const name = text(200).trim().regex(/[\p{L}\p{N}]/u)
 const decimal = z.string().max(60)
 const day = z.string().refine(isDay)
-const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))
+export const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))
 const currency = z.enum(['SYP', 'USD'])
 const wholeNumber = z.int32().positive()
 
-export const signInShape = z.strictObject({ username: text(100), password: text(200) })
+export const signInShape = z.strictObject({ username: text(100), password: text(200), previousToken: z.string().regex(/^[\w-]{43}$/).nullable() })
 
 export const customerShape = z.strictObject({ id, name, whatsapp: text(40).nullable(), madeAt: moment })
 export const itemShape = z.strictObject({ id, name, unit: name, price: decimal, currency, madeAt: moment })

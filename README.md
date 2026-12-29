@@ -44,4 +44,8 @@ And start the server, on port 3000 unless `PORT` says otherwise:
 DATABASE_URL='postgres://mustawfi_app:...@127.0.0.1:5432/mustawfi' npm start
 ```
 
-It listens on this machine only. `HOST=0.0.0.0` opens it to the network; put HTTPS in front of it first, because passwords and sessions pass through it. Do not open it to anyone outside the project yet: there is no limit on guessing passwords and a session does not end.
+It listens on this machine only. `HOST=0.0.0.0` opens it to the network; put HTTPS in front of it first, because passwords and sessions pass through it. The proxy that does it must run on the same machine and send `X-Forwarded-For`: attempts to guess passwords are counted for each address, and a proxy elsewhere would make everyone one address.
+
+## Talk to it
+
+Every request except `/api/health` carries the device's own time in `Device-Time`, such as `2026-12-29T06:00:00.000Z`, and the answer warns if it is more than 10 minutes wrong. Every request except that one and `/api/sign-in` also carries `Authorization: Bearer <token>`. A device that signs in again sends its last token as `previousToken`, or `null`, and so keeps its number. An answer to something saved is `{ saved, warnings }`; a refusal is `{ problems, reference }`.

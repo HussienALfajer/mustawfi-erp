@@ -173,19 +173,6 @@ test('S0-a: the numbers of a device have no gaps and are never used twice', asyn
   assert.equal((await device.books()).device.nextSerial, 2)
 })
 
-test('a rate from a device whose clock is ahead is refused, so it cannot outrank later ones', async () => {
-  const device = await office.signIn('rami')
-  const send = (date: string, madeAt: string) => device.send('POST', '/api/rates', { id: randomUUID(), date, rate: '130', madeAt })
-  const before = (await device.books()).rates
-  for (const [date, madeAt] of [['2026-12-29', '2027-01-29T06:00:00Z'], ['2026-12-29', '2026-12-28T06:00:00Z'], ['2026-12-30', '2026-12-30T06:00:00Z']] as const) {
-    const answer = await send(date, madeAt)
-    assert.equal(answer.status, 422, madeAt)
-  }
-  assert.deepEqual((await device.books()).rates, before)
-  // Up to ten minutes is an ordinary difference between two clocks.
-  assert.equal((await send('2026-12-29', '2026-12-29T06:09:00Z')).status, 200)
-})
-
 test('the rates come latest day first, so a back-dated rate typed today does not outrank today', async () => {
   const device = await office.signIn('rami')
   const today = (await device.books()).rates[0]!
@@ -237,7 +224,6 @@ test('the server believes nothing that a device calculated', async () => {
   // The rules of the bill are applied again on the server: here a debt of the unnamed customer.
   const unnamed = await send({ bill: { ...bill, customerId: null } })
   assert.deepEqual([unnamed.status, unnamed.body.problems[0]!.code], [422, 'unnamed-debt'])
-  // The device's clock is a day ahead.
   const tomorrow = await send({ bill: { ...bill, date: '2026-12-30', madeAt: '2026-12-30T06:00:00Z' } })
   assert.deepEqual([tomorrow.status, tomorrow.body.problems[0]!.code], [422, 'future-date'])
   const warning = await send({ bill: { ...bill, dollarWarning: { textFrom: '2020-01-01', shownAt: bill.madeAt } } })
@@ -255,7 +241,6 @@ test('a cancellation is dated on its own day, not before the bill, and an unknow
   }
   await refused({ date: '2026-12-28' }, 422, 'correction-date')
   await refused({ date: '2026-12-28', madeAt: '2026-12-28T06:00:00Z' }, 422, 'before-bill')
-  await refused({ date: '2026-12-30', madeAt: '2026-12-30T06:00:00Z' }, 422, 'correction-date')
   await refused({ billId: randomUUID() }, 404, 'unknown-bill')
   const itself = device.draft({ customerId: ahmad, lines: [[item, '1', '500']] })
   const answer = await device.sendBill({ ...itself, corrects: { billId: itself.id, reason: '' } })
@@ -273,7 +258,21 @@ test('the dollar warning is a dated text, and the bill records which one was sho
   const device = await office.signIn('salma')
   const books = await device.books()
   assert.match(books.dollarWarnings[0]!.text, /^بحسب تعاميم كانون الأول 2026/)
-  const { bill, userId } = await device.save({ currency: 'USD', lines: [[item, '1', '4']], paid: { SYP: '0', USD: '4' } })
+
+  // A text prepared for later is neither offered nor accepted before its day.
+  const owner = new pg.Client({ connectionString: office.database.ownerUrl })
+  await owner.connect()
+  await owner.query(`insert into legal_texts values ('dollar-warning', '2027-02-01', 'نص لاحق')`)
+  await owner.end()
+  assert.deepEqual((await device.books()).dollarWarnings, books.dollarWarnings)
+  const early = await device.sendBill(device.draft({ currency: 'USD', lines: [[item, '1', '4']], paid: { SYP: '0', USD: '4' }, dollarWarning: { textFrom: '2027-02-01', shownAt: office.clock.now.toISOString() } }))
+  assert.deepEqual([early.status, early.body.problems[0]!.code], [422, 'unknown-warning'])
+  const now = office.clock.now
+  office.clock.now = new Date('2027-01-31T21:30:00Z') // 1 February in Syria
+  assert.equal((await (await office.signIn('salma', device.token)).books()).dollarWarnings[0]!.textFrom, '2027-02-01')
+  office.clock.now = now
+  const seller = await office.signIn('salma')
+  const { bill, userId } = await seller.save({ currency: 'USD', lines: [[item, '1', '4']], paid: { SYP: '0', USD: '4' } })
   assert.deepEqual(bill.dollarWarning, { textFrom: books.dollarWarnings[0]!.textFrom, shownAt: office.clock.now.toISOString() })
   assert.equal(userId, books.userId)
 })
@@ -294,4 +293,27 @@ test('an unexpected error is told in Arabic with a reference, and neither the an
   assert.ok(line.includes('broken'), 'the log names the rule that failed')
   assert.ok(!office.log.join('').includes(name))
   assert.ok(!office.log.join('').includes(device.token))
+})
+
+test('a name that nobody can see is refused, and an address that cannot be read gets the usual answer', async () => {
+  const device = await office.signIn('rami')
+  for (const name of ['\u202a', ' \u200f\u2069 ', '...']) {
+    const answer = await device.send('POST', '/api/customers', { id: randomUUID(), name, whatsapp: null, madeAt: '2026-12-29T06:00:00Z' })
+    assert.equal(answer.status, 400, JSON.stringify(name))
+  }
+  const answer = await device.send('GET', '/api/%zz')
+  assert.equal(answer.status, 400)
+  assert.match(answer.body.problems[0]!.message, /^تعذّر فهم الطلب/)
+  assert.ok(office.log.some((line) => line.includes(answer.body.reference)))
+})
+
+test('a bill that is already saved is answered as saved, also after the rules have changed', async () => {
+  const { ahmad, item } = names(office)
+  const device = await office.signIn('rami')
+  const bill = device.draft({ customerId: ahmad, lines: [[item, '1', '500']] })
+  const saved = await device.sendBill(bill)
+  // A result that today's rules do not give is what an older program sends.
+  const { result } = calculateBill(bill)
+  const again = await device.send('POST', '/api/bills', { bill, result: { ...result, remainder: '499.00' } })
+  assert.deepEqual([again.status, again.body], [200, saved.body])
 })

@@ -35,11 +35,21 @@ const covered: Record<string, () => Promise<void>> = {
   'POST /api/sign-in': async () => {
     // An unknown name and a wrong password get the same answer.
     const attempt = async (username: string) => {
-      const answer = await office.app.inject({ method: 'POST', url: '/api/sign-in', payload: { username, password: 'wrong' } })
+      const answer = await office.app.inject({ method: 'POST', url: '/api/sign-in', headers: { 'device-time': office.clock.now.toISOString() }, payload: { username, password: 'wrong', previousToken: null } })
       return withoutReference({ status: answer.statusCode, body: answer.json() })
     }
     assert.deepEqual(await attempt('nader'), await attempt('nobody'))
     assert.equal((await attempt('nader')).status, 401)
+    // A session of the other company, brought along at sign-in, neither ends nor gives its device number.
+    const stranger = await office.signIn('rami', theirs.token)
+    assert.ok((await ours.books()).device.number < stranger.number, 'a new device of ours')
+    await theirs.books()
+  },
+  'POST /api/sign-out': async () => {
+    const leaving = await office.signIn('rami')
+    assert.equal((await leaving.send('POST', '/api/sign-out')).status, 200)
+    assert.equal((await leaving.send('GET', '/api/books')).status, 401)
+    await theirs.books()
   },
   'GET /api/books': async () => {
     const text = JSON.stringify(await ours.books())
@@ -143,8 +153,8 @@ test('the database itself keeps companies apart, also when a query forgets to as
   await assert.rejects(db.query(`insert into customers (company_id, id, name, made_at, user_id, device) values ($1, $2, 'x', now(), $3, 1)`,
     [b.id, randomUUID(), theirIds[1]]), /row-level security/)
   await assert.rejects(db.query(
-    `insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id)
-     values ($1, $2, 1, 999, '2026-12-29', $3, 'SYP', 0, 0, 1, 0, 1, now(), $4)`, [a.id, randomUUID(), b.customers[0], user]), /foreign key/)
+    `insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, true_time, user_id)
+     values ($1, $2, 1, 999, '2026-12-29', $3, 'SYP', 0, 0, 1, 0, 1, now(), now(), $4)`, [a.id, randomUUID(), b.customers[0], user]), /foreign key/)
   await db.end()
 })
 

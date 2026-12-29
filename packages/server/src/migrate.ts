@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import pg from 'pg'
+import { select } from './database.ts'
 
 const folder = new URL('../migrations/', import.meta.url)
 
@@ -11,7 +12,7 @@ export async function migrate(ownerUrl: string): Promise<string[]> {
   try {
     await db.query(`select pg_advisory_lock(hashtextextended('mustawfi.migrate', 0))`)
     await db.query('create table if not exists migrations (name text primary key, applied_at timestamptz not null default now())')
-    const done = new Set((await db.query('select name from migrations')).rows.map((row) => row.name))
+    const done = new Set((await select<{ name: string }>(db, 'select name from migrations')).map((row) => row.name))
     const waiting = (await readdir(folder)).filter((name) => name.endsWith('.sql') && !done.has(name)).sort()
     for (const name of waiting) {
       await db.query('begin')

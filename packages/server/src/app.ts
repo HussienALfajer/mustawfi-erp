@@ -1,13 +1,15 @@
-import fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
+import fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { randomInt } from 'node:crypto'
 import pg from 'pg'
 import type { z } from 'zod'
 import { addCustomer, addItem, addRate, listCustomers, listItems, listRates } from './cards.ts'
-import { inCompany } from './database.ts'
+import { compareClocks, type Clock } from './clock.ts'
+import { inCompany, select } from './database.ts'
 import { cancelBill, listBills, nextSerial, postBill } from './posting.ts'
 import { Refusal, refuse } from './refusal.ts'
-import { cancellationShape, customerShape, itemShape, rateShape, savedBillShape, signInShape } from './shapes.ts'
-import { findSession, signIn, type Session } from './sign-in.ts'
+import { SignInLimit } from './sign-in-limit.ts'
+import { cancellationShape, customerShape, itemShape, moment, rateShape, savedBillShape, signInShape } from './shapes.ts'
+import { endSession, findSession, readToken, signIn, type Session } from './sign-in.ts'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -29,13 +31,24 @@ const letters = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const newReference = () => Array.from({ length: 8 }, () => letters[randomInt(letters.length)]).join('')
 
 export function buildApp({ pool, now = () => new Date(), log }: AppOptions): FastifyInstance {
-  const app = fastify({ genReqId: newReference, logger: log ? { stream: log } : false })
+  const app = fastify({
+    genReqId: newReference,
+    logger: log ? { stream: log } : false,
+    // A proxy for HTTPS on this machine passes on the user's address; one elsewhere is not believed.
+    trustProxy: 'loopback',
+    // An address that cannot be read is refused before the handlers below are reached.
+    frameworkErrors: (error, request, reply) => {
+      request.log.warn({ refused: error.code }, 'refused')
+      void (reply as FastifyReply).status(400).send({ problems: [badRequest('')], reference: request.id })
+    },
+  })
+  const limit = new SignInLimit()
   const sessions = new WeakMap<FastifyRequest, Session>()
 
   app.addHook('onRequest', async (request, reply) => {
     reply.header('cache-control', 'no-store')
     if (request.is404 || request.routeOptions.config.open) return
-    sessions.set(request, await findSession(pool, request.headers.authorization))
+    sessions.set(request, await findSession(pool, readToken(request.headers.authorization), now()))
   })
 
   // Every answer that is not a success has the same form, in Arabic, with a reference number that
@@ -63,14 +76,20 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
     if (!parsed.success) throw new Refusal(400, parsed.error.issues.map((issue) => badRequest(issue.path.join('.'))))
     return parsed.data
   }
+  const clockOf = (request: FastifyRequest): Clock => {
+    const sentAt = moment.safeParse(request.headers['device-time'])
+    if (!sentAt.success) throw new Refusal(400, [badRequest('device-time')])
+    return compareClocks(new Date(sentAt.data), now())
+  }
   const books = <T>(request: FastifyRequest, mode: 'read' | 'write', job: (db: pg.PoolClient, session: Session) => Promise<T>): Promise<T> => {
     const session = sessions.get(request)!
     return inCompany(pool, session.company, mode, (db) => job(db, session))
   }
-  const write = <T extends z.ZodType>(shape: T, job: (db: pg.PoolClient, session: Session, body: z.output<T>, now: Date) => Promise<unknown>) =>
-    (request: FastifyRequest) => {
+  const write = <T extends z.ZodType>(shape: T, job: (db: pg.PoolClient, session: Session, body: z.output<T>, clock: Clock) => Promise<unknown>) =>
+    async (request: FastifyRequest) => {
       const body = read(shape, request)
-      return books(request, 'write', (db, session) => job(db, session, body, now()))
+      const clock = clockOf(request)
+      return { saved: await books(request, 'write', (db, session) => job(db, session, body, clock)), warnings: clock.warnings }
     }
 
   app.get('/api/health', { config: { open: true } }, async () => {
@@ -79,15 +98,24 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
   })
 
   app.post('/api/sign-in', { config: { open: true } }, async (request) => {
-    const { username, password } = read(signInShape, request)
-    return signIn(pool, username, password)
+    const body = read(signInShape, request)
+    const { warnings } = clockOf(request)
+    return { ...await signIn(pool, limit, body, request.ip, now()), warnings }
+  })
+
+  app.post('/api/sign-out', async (request) => {
+    await books(request, 'write', (db, session) => endSession(db, readToken(request.headers.authorization)!, session.company, now()))
+    return { signedOut: true }
   })
 
   /** A copy of everything the company has, as of one moment. */
   app.get('/api/books', (request) => books(request, 'read', async (db, session) => {
-    const { rows: [company] } = await db.query('select id, name from companies where id = $1', [session.company])
-    const { rows: users } = await db.query('select id, name from users where company_id = $1 order by name, id', [session.company])
-    const { rows: texts } = await db.query(`select effective_from, text from legal_texts where key = 'dollar-warning' order by effective_from desc`)
+    const clock = clockOf(request)
+    const [company] = await select<{ id: string; name: string }>(db, 'select id, name from companies where id = $1', [session.company])
+    const users = await select<{ id: string; name: string }>(db, 'select id, name from users where company_id = $1 order by name, id', [session.company])
+    // Newest first, and only what is in effect: a text can be prepared ahead of its day.
+    const texts = await select<{ effective_from: string; text: string }>(db,
+      `select effective_from, text from legal_texts where key = 'dollar-warning' and effective_from <= $1 order by effective_from desc`, [clock.today])
     return {
       company,
       users,
@@ -98,6 +126,7 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
       items: await listItems(db, session),
       rates: await listRates(db, session),
       bills: await listBills(db, session),
+      warnings: clock.warnings,
     }
   }))
 

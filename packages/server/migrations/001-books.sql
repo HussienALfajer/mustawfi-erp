@@ -34,7 +34,9 @@ create table sessions (
   company_id uuid not null,
   user_id uuid not null,
   device integer not null,
-  started_at timestamptz not null default now(),
+  started_at timestamptz not null,
+  seen_at timestamptz not null,
+  ended_at timestamptz,
   foreign key (company_id, user_id) references users,
   foreign key (company_id, device) references devices
 );
@@ -76,6 +78,9 @@ create table rates (
   date date not null,
   rate numeric not null check (rate > 0),
   made_at timestamptz not null,
+  -- made_at, corrected by the server if the clock of the device was wrong. The latest rate of a day
+  -- is found with it.
+  true_time timestamptz not null,
   user_id uuid not null,
   device integer not null,
   received_at timestamptz not null default now(),
@@ -114,6 +119,7 @@ create table bills (
   warning_from date,
   warning_shown_at timestamptz,
   made_at timestamptz not null,
+  true_time timestamptz not null,
   user_id uuid not null,
   received_at timestamptz not null default now(),
   primary key (company_id, id),
@@ -152,6 +158,7 @@ create table reversals (
   date date not null,
   reason text not null,
   made_at timestamptz not null,
+  true_time timestamptz not null,
   user_id uuid not null,
   device integer not null,
   received_at timestamptz not null default now(),
@@ -250,24 +257,64 @@ create trigger same_transaction before insert on bill_lines for each row execute
 create trigger same_transaction before insert on entries for each row execute function refuse_late_line();
 create trigger same_transaction before insert on entry_lines for each row execute function refuse_late_line();
 
--- A bill is committed with lines that add up to its total and with its entry; a reversal with its entry.
-create function check_complete() returns trigger
+-- What a bill or a reversal must be when it is committed, whatever the program did: the lines add up to
+-- the total, the entry says exactly what the bill says, and a reversal is the entry with its sides
+-- exchanged. It runs at the end for every row that was written.
+create function check_document() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
-  document uuid := case tg_table_name when 'bills' then to_jsonb(new) ->> 'id' else to_jsonb(new) ->> 'bill_id' end;
+  bill bills;
+  complete boolean;
 begin
-  if not exists (select from entries where company_id = new.company_id and bill_id = document and date = new.date
-                   and kind = case tg_table_name when 'bills' then 'bill' else 'reversal' end)
-    or (tg_table_name = 'bills' and (to_jsonb(new) ->> 'total')::numeric is distinct from
-          (select sum(total) from bill_lines where company_id = new.company_id and bill_id = document)) then
-    raise exception 'the document is incomplete' using errcode = 'check_violation';
+  select * into bill from bills
+  where company_id = new.company_id and id = (to_jsonb(new) ->> case tg_table_name when 'bills' then 'id' else 'bill_id' end)::uuid;
+
+  if tg_table_name = 'reversals' or to_jsonb(new) ->> 'kind' = 'reversal' then
+    select exists (
+        select from entries e join reversals r using (company_id, bill_id, date)
+        where e.company_id = bill.company_id and e.bill_id = bill.id and e.kind = 'reversal')
+      and not exists (
+        select from (select * from entry_lines where company_id = bill.company_id and bill_id = bill.id and kind = 'bill') a
+        full join (select * from entry_lines where company_id = bill.company_id and bill_id = bill.id and kind = 'reversal') b using (position)
+        where (a.account, a.customer_id, a.currency, a.amount, a.rate, a.base) is distinct from (b.account, b.customer_id, b.currency, b.amount, b.rate, b.base)
+          or a.side is not distinct from b.side)
+    into complete;
+  else
+    select exists (
+        select from entries where company_id = bill.company_id and bill_id = bill.id and kind = 'bill' and date = bill.date)
+      and bill.total = (select sum(total) from bill_lines where company_id = bill.company_id and bill_id = bill.id)
+      and not exists (
+        select from (values
+          ('cash-syp', 'SYP', bill.paid_syp),
+          ('cash-usd', 'USD', bill.paid_usd),
+          ('customers', bill.currency, bill.remainder),
+          ('sales', bill.currency, -bill.total),
+          ('rounding', bill.currency, coalesce(bill.rounding, 0))) as expected (account, currency, amount)
+        full join (
+          select account, currency, sum(case side when 'debit' then amount else -amount end) as amount
+          from entry_lines where company_id = bill.company_id and bill_id = bill.id and kind = 'bill'
+          group by account, currency) as written using (account, currency)
+        where coalesce(expected.amount, 0) <> coalesce(written.amount, 0)
+          -- What conversion left over on a dollar bill. That it is the right amount follows from the balance.
+          and not (bill.currency = 'USD' and account = 'rounding' and currency = 'SYP'))
+      and not exists (
+        select from entry_lines where company_id = bill.company_id and bill_id = bill.id and kind = 'bill'
+          and (currency = 'USD' and rate is distinct from bill.rate or account = 'customers' and customer_id is distinct from bill.customer_id))
+    into complete;
+  end if;
+  if complete is not true then
+    raise exception 'the document is incomplete or contradicts itself' using errcode = 'check_violation';
   end if;
   return null;
 end $$;
 create constraint trigger complete after insert on bills
-  deferrable initially deferred for each row execute function check_complete();
+  deferrable initially deferred for each row execute function check_document();
+create constraint trigger complete after insert on bill_lines
+  deferrable initially deferred for each row execute function check_document();
 create constraint trigger complete after insert on reversals
-  deferrable initially deferred for each row execute function check_complete();
+  deferrable initially deferred for each row execute function check_document();
+create constraint trigger complete after insert on entry_lines
+  deferrable initially deferred for each row execute function check_document();
 
 -- Company separation, the second layer. The server names the company at the start of each
 -- transaction; without a name nothing is visible.
@@ -290,13 +337,31 @@ end $$;
 create function find_user(wanted text) returns table (company_id uuid, user_id uuid, password text)
 language sql stable security definer set search_path = public, pg_temp as
   $$ select u.company_id, u.id, u.password from users u where u.username = wanted $$;
-create function find_session(wanted bytea) returns table (company_id uuid, user_id uuid, device integer)
-language sql stable security definer set search_path = public, pg_temp as
-  $$ select s.company_id, s.user_id, s.device from sessions s where s.token_hash = wanted $$;
-revoke execute on function find_user, find_session from public;
-grant execute on function find_user, find_session to mustawfi_app;
+-- It notes at most once an hour that a session is in use.
+create function find_session(wanted bytea, at timestamptz) returns table (company_id uuid, user_id uuid, device integer)
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  found sessions;
+begin
+  select * into found from sessions s where s.token_hash = wanted and s.ended_at is null
+    and s.seen_at > at - interval '30 days' and s.started_at > at - interval '180 days';
+  if found.token_hash is null then
+    return;
+  end if;
+  if found.seen_at < at - interval '1 hour' then
+    update sessions s set seen_at = at where s.token_hash = wanted;
+  end if;
+  return query select found.company_id, found.user_id, found.device;
+end $$;
+-- Ends a session of this company, if it has not ended, and tells which device it belonged to.
+create function end_session(wanted bytea, company uuid, at timestamptz) returns integer
+language sql security definer set search_path = public, pg_temp as
+  $$ update sessions set ended_at = coalesce(ended_at, at) where token_hash = wanted and company_id = company returning device $$;
+revoke execute on function find_user, find_session, end_session from public;
+grant execute on function find_user, find_session, end_session to mustawfi_app;
 
--- The server can add and read. It has no right to update or delete anything.
+-- The server can add and read. It has no right to update or delete anything; only the two functions
+-- above change a session.
 grant select on companies, devices, customers, items, rates, legal_texts, bills, bill_lines, reversals, entries, entry_lines
   to mustawfi_app;
 grant select (company_id, id, username, name) on users to mustawfi_app;

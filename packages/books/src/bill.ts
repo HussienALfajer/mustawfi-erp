@@ -70,7 +70,7 @@ export interface Problem {
 }
 
 export type BillAnswer =
-  /** `bill` is the input with every decimal written in one way, so that two copies can be compared. */
+  /** `bill` is the input, `writtenOneWay`. */
   | { problems: []; bill: BillInput; result: BillResult }
   | { problems: Problem[]; bill: null; result: null }
 
@@ -176,15 +176,7 @@ export function calculateBill(input: BillInput): BillAnswer {
 
   return {
     problems: [],
-    bill: {
-      ...input,
-      madeAt: new Date(input.madeAt).toISOString(),
-      rate: rate && rate.toString(),
-      lines: complete.map((l) => ({ itemId: l.itemId, quantity: l.quantity.toString(), unitPrice: l.unitPrice.toString() })),
-      paid: { SYP: payments.SYP.toAmount(), USD: payments.USD.toAmount() },
-      rounding: rounding && rounding.toAmount(),
-      dollarWarning: input.dollarWarning && { ...input.dollarWarning, shownAt: new Date(input.dollarWarning.shownAt).toISOString() },
-    },
+    bill: writtenOneWay(input),
     result: {
       lineTotals: complete.map((l) => l.total.toAmount()),
       total: total.toAmount(),
@@ -192,6 +184,28 @@ export function calculateBill(input: BillInput): BillAnswer {
       remainder: remainder.toAmount(),
       entry,
     },
+  }
+}
+
+/**
+ * The same bill with every value written in one way, so that two copies can be compared. It applies
+ * no rules, so a bill saved under older rules can still be recognised.
+ */
+export function writtenOneWay(bill: BillInput): BillInput {
+  const short = (text: string) => Decimal.read(text.trim())?.toString() ?? text
+  const amount = (text: string) => {
+    const value = Decimal.read(text.trim())
+    return value && value.scale <= 2 ? value.toAmount() : text
+  }
+  const moment = (text: string) => new Date(text).toISOString()
+  return {
+    ...bill,
+    madeAt: moment(bill.madeAt),
+    rate: bill.rate && short(bill.rate),
+    lines: bill.lines.map((l) => ({ itemId: l.itemId, quantity: short(l.quantity), unitPrice: short(l.unitPrice) })),
+    paid: { SYP: amount(bill.paid.SYP), USD: amount(bill.paid.USD) },
+    rounding: bill.rounding && amount(bill.rounding),
+    dollarWarning: bill.dollarWarning && { ...bill.dollarWarning, shownAt: moment(bill.dollarWarning.shownAt) },
   }
 }
 

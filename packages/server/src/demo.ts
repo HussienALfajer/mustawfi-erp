@@ -51,7 +51,7 @@ export async function addDemoCompanies(ownerUrl: string, password: string, rate 
       for (const [i, item] of items.entries()) {
         await db.query('insert into items (company_id, user_id, device, made_at, id, name, unit, price, currency) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)', [...author, made.items[i], ...item])
       }
-      await db.query('insert into rates (company_id, user_id, device, made_at, id, date, rate) values ($1, $2, $3, $4, $5, $6, $7)', [...author, randomUUID(), dayInSyria(now), rate])
+      await db.query('insert into rates (company_id, user_id, device, made_at, true_time, id, date, rate) values ($1, $2, $3, $4, $4, $5, $6, $7)', [...author, randomUUID(), dayInSyria(now), rate])
       added.push({ id, ...made })
     }
     await db.query('commit')

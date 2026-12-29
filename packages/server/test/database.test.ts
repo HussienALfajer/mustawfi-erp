@@ -40,10 +40,10 @@ test('posted documents cannot be changed or erased, not even by the owner of the
   await app.end()
 
   // The program holds a lock so that this never happens; the database refuses it as well.
-  await assert.rejects(owner.query(`insert into reversals select company_id, gen_random_uuid(), bill_id, null, date, reason, made_at, user_id, device from reversals`),
+  await assert.rejects(owner.query(`insert into reversals select company_id, gen_random_uuid(), bill_id, null, date, reason, made_at, true_time, user_id, device from reversals`),
     /reversals_company_id_bill_id_key/)
-  await assert.rejects(owner.query(`insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id)
-    select company_id, gen_random_uuid(), device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id from bills`),
+  await assert.rejects(owner.query(`insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, true_time, user_id)
+    select company_id, gen_random_uuid(), device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, true_time, user_id from bills`),
   /bills_company_id_device_serial_key/)
 })
 
@@ -52,9 +52,10 @@ test('I1: an entry that does not balance cannot be committed, and a line must eq
   const { bill } = await (await office.signIn('rami')).save({ customerId: ahmad, lines: [[item, '1', '500']] })
   const add = (...lines: string[]) => owner.query(`
     begin;
-    insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, user_id, device from bills where id = '${bill.id}';
+    insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, true_time, user_id, device from bills where id = '${bill.id}';
     insert into entries values ('${office.companies[0].id}', '${bill.id}', 'reversal', '2026-12-29');
     ${lines.map((line, i) => `insert into entry_lines values ('${office.companies[0].id}', '${bill.id}', 'reversal', ${i + 1}, ${line});`).join('\n')}
+    set constraints entry_balances immediate; -- before the other rules, which these entries break as well
     commit`).finally(() => owner.query('rollback'))
   await assert.rejects(add(), /does not balance/)
   await assert.rejects(add(`'sales', null, 'debit', 'SYP', 500, 1, 500`, `'cash-syp', null, 'credit', 'SYP', 499.99, 1, 499.99`), /does not balance/)
@@ -79,12 +80,54 @@ test('nothing is added to a posted document later, and no document is committed 
   await attempt(/already posted/, `insert into bill_lines values ('${company}', '${bill.id}', 9, '${item}', 1, 1, 1)`)
   // The reversal's entry without the reversal itself, and the other way round.
   await attempt(/already posted/, `insert into entries values ('${company}', '${bill.id}', 'reversal', '2026-12-29')`)
-  await attempt(/incomplete/, `insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, user_id, device from bills where id = '${bill.id}'`)
-  const copy = `insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id)
-    select company_id, '00000000-0000-4000-8000-00000000000f', device, serial + 1, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id from bills where id = '${bill.id}'`
+  await attempt(/incomplete/, `insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, true_time, user_id, device from bills where id = '${bill.id}'`)
+  const copy = `insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, true_time, user_id)
+    select company_id, '00000000-0000-4000-8000-00000000000f', device, serial + 1, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, true_time, user_id from bills where id = '${bill.id}'`
   await attempt(/incomplete/, copy)
   await attempt(/incomplete/, `${copy}; insert into bill_lines values ('${company}', '00000000-0000-4000-8000-00000000000f', 1, '${item}', 1, 500, 500)`)
   await app.end()
+})
+
+test('an entry that balances but says something else than its bill cannot be committed', async () => {
+  const { ahmad, nour, item } = names(office)
+  const company = office.companies[0].id
+  const device = await office.signIn('rami')
+  const { bill } = await device.save({ customerId: ahmad, currency: 'USD', lines: [[item, '10', '4.15']], paid: { SYP: '2000', USD: '5' } })
+  const id = '00000000-0000-4000-8000-0000000000aa'
+  const columns = `date, customer_id, currency, rate, paid_syp, paid_usd, total, paid, rounding, remainder, warning_from, warning_shown_at, made_at, true_time, user_id`
+  const document = `begin;
+    insert into bills (company_id, id, device, serial, ${columns}) select company_id, '${id}', device, serial + 1, ${columns} from bills where id = '${bill.id}';
+    insert into bill_lines select company_id, '${id}', position, item_id, quantity, unit_price, total from bill_lines where bill_id = '${bill.id}';
+    insert into entries select company_id, '${id}', kind, date from entries where bill_id = '${bill.id}';
+    create temp table wanted on commit drop as select * from entry_lines where bill_id = '${bill.id}';`
+  const post = (change: string, after = '') => owner.query(`${document} ${change};
+    insert into entry_lines select company_id, '${id}', kind, position, account, customer_id, side, currency, amount, rate, base from wanted;
+    ${after}; commit`).finally(() => owner.query('rollback'))
+  const contradiction = /contradicts itself/
+  // Every change keeps the entry in balance, so only the comparison with the bill can notice it.
+  for (const change of [
+    `update wanted set amount = amount + 1, base = round((amount + 1) * rate, 2) where account in ('sales', 'customers')`,
+    `update wanted set account = 'rounding' where account = 'sales'`,
+    `update wanted set customer_id = '${nour}' where account = 'customers'`,
+    `update wanted set currency = 'SYP', amount = base, rate = 1 where account = 'cash-usd'`,
+    `update wanted set amount = amount + 1, base = round((amount + 1) * rate, 2) where account in ('sales', 'cash-usd')`,
+  ]) await assert.rejects(post(change), contradiction, change)
+
+  const reversal = (change: string) => `
+    insert into reversals (company_id, id, bill_id, date, reason, made_at, true_time, user_id, device)
+      select company_id, gen_random_uuid(), id, date, '', made_at, true_time, user_id, device from bills where id = '${id}';
+    insert into entries select company_id, bill_id, 'reversal', date from entries where bill_id = '${id}';
+    update wanted set kind = 'reversal', side = case side when 'debit' then 'credit' else 'debit' end;
+    ${change};
+    insert into entry_lines select company_id, '${id}', kind, position, account, customer_id, side, currency, amount, rate, base from wanted`
+  for (const change of [
+    `update wanted set amount = amount + 1, base = round((amount + 1) * rate, 2) where account in ('sales', 'customers')`,
+    `update wanted set side = case side when 'debit' then 'credit' else 'debit' end`,
+    `update wanted set customer_id = '${nour}' where account = 'customers'`,
+  ]) await assert.rejects(post('', reversal(change)), contradiction, change)
+  // The same two documents without a change are accepted, so it is the change that was refused.
+  await post('', reversal(''))
+  assert.equal((await owner.query('select from entries where company_id = $1 and bill_id = $2', [company, id])).rowCount, 2)
 })
 
 test('no column holds money inexactly, and every whole-number column is known not to be money', async () => {
