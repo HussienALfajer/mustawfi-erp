@@ -1,6 +1,15 @@
 # Verification: how we know it is right
 
-**Status, 2026-12-29: `scripts/check.sh` and CI exist and check the documents, the feature list and the settings. Everything about accounting below is the plan for the first code.** Whoever builds the walking skeleton creates those checks and updates this file.
+**Status, 2026-12-29: `scripts/check.sh` and CI check the documents, the settings and the first part of the walking skeleton (the books).** Whoever builds the next part adds its checks and updates this list.
+
+| Exists | Where |
+|---|---|
+| I1 to I5 (without import), I7, I9, I11, I12; S0-a, S0-b, S0-d and S0-e; S0-c on the server | `packages/*/test` |
+| Worked examples E1 to E8, and the figures of E9 entered online | `packages/books/test/examples.test.ts`, `packages/server/test/books.test.ts` |
+| Money never becomes a JavaScript number or an inexact column | `scripts/check_money.py`, `packages/server/test/database.test.ts` |
+| A promise that nobody waits for is an error, because it hides failed queries and lets a test pass without running | `biome.json` |
+
+Not yet: everything on a screen, I10, E10, and S0-c on the device.
 
 An accounting system has an advantage: most of what must be true can be stated exactly. We use that. A feature is done when a check proves it, not when it looks right.
 

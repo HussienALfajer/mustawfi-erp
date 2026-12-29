@@ -1,0 +1,260 @@
+-- The books of several companies. Run by the owner of the database, never by the server, whose own
+-- user (mustawfi_app) owns nothing: PostgreSQL skips row-level security for the owner of a table.
+--
+-- Every key and every reference starts with company_id. A reference is checked without row-level
+-- security, so without the company in it one company could point at a row of another.
+-- Money, prices, quantities and rates are numeric without a fixed scale, which keeps them exact.
+
+create table companies (
+  id uuid primary key,
+  name text not null check (name <> '')
+);
+
+create table users (
+  company_id uuid not null references companies,
+  id uuid not null,
+  username text not null unique,
+  name text not null check (name <> ''),
+  password text not null,
+  primary key (company_id, id)
+);
+
+create table devices (
+  company_id uuid not null references companies,
+  number integer not null check (number >= 0), -- 0 is the setup of the company, not a real device
+  registered_by uuid not null,
+  registered_at timestamptz not null default now(),
+  primary key (company_id, number),
+  foreign key (company_id, registered_by) references users
+);
+
+-- Only a hash of the token is kept, so a copy of the database does not let anyone in.
+create table sessions (
+  token_hash bytea primary key,
+  company_id uuid not null,
+  user_id uuid not null,
+  device integer not null,
+  started_at timestamptz not null default now(),
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, device) references devices
+);
+
+create table customers (
+  company_id uuid not null,
+  id uuid not null,
+  name text not null check (name <> ''),
+  whatsapp text check (whatsapp ~ '^\+[1-9][0-9]{7,14}$'),
+  made_at timestamptz not null,
+  user_id uuid not null,
+  device integer not null,
+  received_at timestamptz not null default now(),
+  primary key (company_id, id),
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, device) references devices
+);
+
+create table items (
+  company_id uuid not null,
+  id uuid not null,
+  name text not null check (name <> ''),
+  unit text not null check (unit <> ''),
+  price numeric not null check (price > 0),
+  currency text not null check (currency in ('SYP', 'USD')),
+  made_at timestamptz not null,
+  user_id uuid not null,
+  device integer not null,
+  received_at timestamptz not null default now(),
+  primary key (company_id, id),
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, device) references devices
+);
+
+-- A new rate is a new row, so the history and the author of each one stay.
+create table rates (
+  company_id uuid not null,
+  id uuid not null,
+  date date not null,
+  rate numeric not null check (rate > 0),
+  made_at timestamptz not null,
+  user_id uuid not null,
+  device integer not null,
+  received_at timestamptz not null default now(),
+  primary key (company_id, id),
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, device) references devices
+);
+
+-- Legal wording changes by circular, so it is dated data. The same for every company.
+create table legal_texts (
+  key text not null,
+  effective_from date not null,
+  text text not null check (text <> ''),
+  primary key (key, effective_from)
+);
+insert into legal_texts values ('dollar-warning', '2026-12-16',
+  'بحسب تعاميم كانون الأول 2026، البيع داخل سوريا بالليرة حصرًا، والاستيراد والتصدير مستثنيان. يمكنك المتابعة، والمسؤولية على الشركة.');
+
+create table bills (
+  company_id uuid not null,
+  id uuid not null,
+  device integer not null check (device > 0),
+  serial integer not null check (serial > 0),
+  date date not null,
+  customer_id uuid,
+  currency text not null check (currency in ('SYP', 'USD')),
+  rate numeric check (rate > 0),
+  paid_syp numeric not null check (paid_syp >= 0),
+  paid_usd numeric not null check (paid_usd >= 0),
+  -- These four are in the bill's currency.
+  total numeric not null check (total > 0),
+  paid numeric not null,
+  rounding numeric check (rounding <> 0),
+  remainder numeric not null check (remainder >= 0),
+  warning_key text generated always as ('dollar-warning') stored,
+  warning_from date,
+  warning_shown_at timestamptz,
+  made_at timestamptz not null,
+  user_id uuid not null,
+  received_at timestamptz not null default now(),
+  primary key (company_id, id),
+  unique (company_id, device, serial),
+  foreign key (company_id, device) references devices,
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, customer_id) references customers,
+  foreign key (warning_key, warning_from) references legal_texts,
+  check (total = paid + coalesce(rounding, 0) + remainder),
+  check (customer_id is not null or remainder = 0),
+  check ((warning_from is null) = (warning_shown_at is null)),
+  check (warning_from is not null or (currency = 'SYP' and paid_usd = 0)),
+  check (rate is not null or (currency = 'SYP' and paid_usd = 0))
+);
+
+create table bill_lines (
+  company_id uuid not null,
+  bill_id uuid not null,
+  position integer not null check (position > 0),
+  item_id uuid not null,
+  quantity numeric not null check (quantity > 0),
+  unit_price numeric not null check (unit_price > 0),
+  total numeric not null check (total > 0 and total = round(quantity * unit_price, 2)),
+  primary key (company_id, bill_id, position),
+  foreign key (company_id, bill_id) references bills,
+  foreign key (company_id, item_id) references items
+);
+
+-- One row for each cancelled bill, with or without a replacement. The unique bill_id is what makes a
+-- second reversal impossible, whatever the program does.
+create table reversals (
+  company_id uuid not null,
+  id uuid not null,
+  bill_id uuid not null,
+  replacement_id uuid check (replacement_id = id and replacement_id <> bill_id),
+  date date not null,
+  reason text not null,
+  made_at timestamptz not null,
+  user_id uuid not null,
+  device integer not null,
+  received_at timestamptz not null default now(),
+  primary key (company_id, id),
+  unique (company_id, bill_id),
+  foreign key (company_id, bill_id) references bills,
+  foreign key (company_id, replacement_id) references bills (company_id, id),
+  foreign key (company_id, user_id) references users,
+  foreign key (company_id, device) references devices
+);
+
+create table entries (
+  company_id uuid not null,
+  bill_id uuid not null,
+  kind text not null check (kind in ('bill', 'reversal')),
+  date date not null,
+  primary key (company_id, bill_id, kind),
+  foreign key (company_id, bill_id) references bills
+);
+
+create table entry_lines (
+  company_id uuid not null,
+  bill_id uuid not null,
+  kind text not null,
+  position integer not null check (position > 0),
+  account text not null check (account in ('cash-syp', 'cash-usd', 'customers', 'sales', 'rounding')),
+  customer_id uuid,
+  side text not null check (side in ('debit', 'credit')),
+  currency text not null check (currency in ('SYP', 'USD')),
+  amount numeric not null check (amount > 0),
+  rate numeric not null check (rate > 0),
+  base numeric not null check (base = round(amount * rate, 2)),
+  primary key (company_id, bill_id, kind, position),
+  foreign key (company_id, bill_id, kind) references entries,
+  foreign key (company_id, customer_id) references customers,
+  check ((account = 'customers') = (customer_id is not null)),
+  check (currency <> 'SYP' or rate = 1)
+);
+
+-- An entry that does not balance cannot be committed.
+create function check_entry_balances() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  lines integer;
+  difference numeric;
+begin
+  select count(*), coalesce(sum(case side when 'debit' then base else -base end), 0) into lines, difference
+  from entry_lines
+  where company_id = new.company_id and bill_id = new.bill_id and kind = new.kind;
+  if lines < 2 or difference <> 0 then
+    raise exception 'an entry does not balance' using errcode = 'check_violation';
+  end if;
+  return null;
+end $$;
+create constraint trigger entry_balances after insert on entries
+  deferrable initially deferred for each row execute function check_entry_balances();
+create constraint trigger entry_balances after insert on entry_lines
+  deferrable initially deferred for each row execute function check_entry_balances();
+
+-- Posted documents are reversed, never changed or erased, not even by the owner of the tables.
+create function refuse_change() returns trigger language plpgsql as $$
+begin
+  raise exception 'rows of % are never changed or erased', tg_table_name;
+end $$;
+do $$
+declare
+  name text;
+begin
+  foreach name in array array['rates', 'legal_texts', 'bills', 'bill_lines', 'reversals', 'entries', 'entry_lines'] loop
+    execute format('create trigger never_changed before update or delete or truncate on %I
+      for each statement execute function refuse_change()', name);
+  end loop;
+end $$;
+
+-- Company separation, the second layer. The server names the company at the start of each
+-- transaction; without a name nothing is visible.
+create function current_company() returns uuid language sql stable
+  return nullif(current_setting('mustawfi.company', true), '')::uuid;
+alter table companies enable row level security;
+create policy own_company on companies using (id = current_company());
+do $$
+declare
+  name text;
+begin
+  foreach name in array array['users', 'devices', 'sessions', 'customers', 'items', 'rates', 'bills', 'bill_lines',
+                              'reversals', 'entries', 'entry_lines'] loop
+    execute format('alter table %I enable row level security', name);
+    execute format('create policy own_company on %I using (company_id = current_company())', name);
+  end loop;
+end $$;
+
+-- At sign-in the company is not known yet, so these two look across companies, one exact match each.
+create function find_user(wanted text) returns table (company_id uuid, user_id uuid, password text)
+language sql stable security definer set search_path = public, pg_temp as
+  $$ select u.company_id, u.id, u.password from users u where u.username = wanted $$;
+create function find_session(wanted bytea) returns table (company_id uuid, user_id uuid, device integer)
+language sql stable security definer set search_path = public, pg_temp as
+  $$ select s.company_id, s.user_id, s.device from sessions s where s.token_hash = wanted $$;
+revoke execute on function find_user, find_session from public;
+grant execute on function find_user, find_session to mustawfi_app;
+
+-- The server can add and read. It has no right to update or delete anything.
+grant select on companies, devices, customers, items, rates, legal_texts, bills, bill_lines, reversals, entries, entry_lines
+  to mustawfi_app;
+grant select (company_id, id, username, name) on users to mustawfi_app;
+grant insert on devices, sessions, customers, items, rates, bills, bill_lines, reversals, entries, entry_lines to mustawfi_app;

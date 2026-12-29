@@ -10,7 +10,7 @@ The idea in one line: **the owner decides what and approves it; Claude chooses h
 |---|---|---|
 | 1. Decisions | O1 to O4 in [../decisions.md](../decisions.md) are settled | done on 2026-12-29 (D11 to D14) |
 | 2. Repository | Public GitHub repo, Claude GitHub App, cloud environment | repo created; app and environment open |
-| 3. Walking skeleton | One bill goes from screen to balanced entry to report, offline and online, with the checks extended to code and a `verify` skill. The owner chooses the visual direction before its screen is built (D16) | not started; `scripts/check.sh`, CI and branch rules exist and cover documents only |
+| 3. Walking skeleton | One bill goes from screen to balanced entry to report, offline and online, with the checks extended to code and a `verify` skill. The owner chooses the visual direction before its screen is built (D16) | part 1 of 4 (books) built and checked by `scripts/check.sh`; screen, offline and print to come |
 | 4. Projects | Threads in the cloud build approved specs, a few at a time | waits for 3 |
 
 Do not skip a gate. Cloud threads follow whatever checks exist; without gate 3 they would produce code that nobody has proved.

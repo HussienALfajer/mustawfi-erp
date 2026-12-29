@@ -1,0 +1,118 @@
+// What the database guarantees by itself, whatever the program does.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { randomInt } from 'node:crypto'
+import { once } from 'node:events'
+import { fileURLToPath } from 'node:url'
+import { after, before, test } from 'node:test'
+import * as fc from 'fast-check'
+import pg from 'pg'
+import { Decimal } from '@mustawfi/books'
+import { migrate } from '../src/migrate.ts'
+import { names, openOffice, type Office } from './office.ts'
+
+let office: Office
+let owner: pg.Client
+before(async () => {
+  office = await openOffice()
+  owner = new pg.Client({ connectionString: office.database.ownerUrl })
+  await owner.connect()
+})
+after(async () => {
+  await owner.end()
+  await office.close()
+})
+
+test('posted documents cannot be changed or erased, not even by the owner of the tables', async () => {
+  const { ahmad, item } = names(office)
+  const device = await office.signIn('rami')
+  const { bill } = await device.save({ customerId: ahmad, lines: [[item, '1', '500']] })
+  await device.send('POST', '/api/cancellations', device.cancellation(bill.id))
+  const app = new pg.Client({ connectionString: office.database.appUrl })
+  await app.connect()
+  await app.query(`select set_config('mustawfi.company', $1, false)`, [office.companies[0].id])
+  for (const table of ['bills', 'bill_lines', 'reversals', 'entries', 'entry_lines', 'rates']) {
+    for (const change of [`update ${table} set company_id = company_id`, `delete from ${table}`, `truncate ${table} cascade`]) {
+      await assert.rejects(app.query(change), /permission denied/, change)
+      await assert.rejects(owner.query(change), /never changed or erased/, change)
+    }
+  }
+  await app.end()
+
+  // The program holds a lock so that this never happens; the database refuses it as well.
+  await assert.rejects(owner.query(`insert into reversals select company_id, gen_random_uuid(), bill_id, null, date, reason, made_at, user_id, device from reversals`),
+    /reversals_company_id_bill_id_key/)
+  await assert.rejects(owner.query(`insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id)
+    select company_id, gen_random_uuid(), device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id from bills`),
+  /bills_company_id_device_serial_key/)
+})
+
+test('I1: an entry that does not balance cannot be committed, and a line must equal its amount at its rate', async () => {
+  const { ahmad, item } = names(office)
+  const { bill } = await (await office.signIn('rami')).save({ customerId: ahmad, lines: [[item, '1', '500']] })
+  const add = (...lines: string[]) => owner.query(`
+    begin;
+    insert into entries values ('${office.companies[0].id}', '${bill.id}', 'reversal', '2026-12-29');
+    ${lines.map((line, i) => `insert into entry_lines values ('${office.companies[0].id}', '${bill.id}', 'reversal', ${i + 1}, ${line});`).join('\n')}
+    commit`).finally(() => owner.query('rollback'))
+  await assert.rejects(add(), /does not balance/)
+  await assert.rejects(add(`'sales', null, 'debit', 'SYP', 500, 1, 500`, `'cash-syp', null, 'credit', 'SYP', 499.99, 1, 499.99`), /does not balance/)
+  await assert.rejects(add(`'sales', null, 'debit', 'USD', 4.15, 121.5, 504.22`, `'cash-syp', null, 'credit', 'SYP', 504.22, 1, 504.22`), /check constraint/)
+  await assert.rejects(add(`'sales', null, 'debit', 'SYP', 500, 1, 500`, `'customers', null, 'credit', 'SYP', 500, 1, 500`), /check constraint/)
+})
+
+test('no column holds money inexactly, and every whole-number column is known not to be money', async () => {
+  const { rows } = await owner.query(`select table_name || '.' || column_name as name, data_type as type, numeric_scale as scale
+    from information_schema.columns where table_schema = 'public'`)
+  assert.deepEqual(rows.filter((c) => /^(real|double precision|money)$/.test(c.type)), [])
+  assert.deepEqual(rows.filter((c) => c.type === 'numeric' && c.scale !== null), [], 'a fixed scale would round silently')
+  const whole = new Set(rows.filter((c) => /int/.test(c.type)).map((c) => c.name.split('.')[1]))
+  assert.deepEqual([...whole].sort(), ['device', 'number', 'position', 'serial'])
+})
+
+test('our decimals agree with those of PostgreSQL, a second implementation', async (t) => {
+  const value = fc.tuple(fc.bigInt({ min: -(10n ** 15n), max: 10n ** 15n }), fc.integer({ min: 0, max: 6 }))
+    .map(([units, places]) => Decimal.of(units.toString()).dividedBy(Decimal.of('1' + '0'.repeat(places)), places))
+  const seed = process.env.SEED ? parseInt(process.env.SEED, 10) : randomInt(2 ** 31)
+  t.diagnostic(`to repeat this run: SEED=${seed}`)
+  const cases = await fc.sample(fc.tuple(value, value, fc.integer({ min: 0, max: 6 })), { seed, numRuns: 20_000 })
+  const pairs = cases.filter(([, b]) => !b.isZero())
+  // Halves, where rounding rules differ, are too rare in random values.
+  for (const half of ['0.005', '-0.005', '1.115', '-2.675', '0.125', '504.225']) pairs.push([Decimal.of(half), Decimal.of('1'), 2])
+  const { rows } = await owner.query(`
+    select trim_scale(a + b)::text as plus, trim_scale(a - b)::text as minus, trim_scale(a * b)::text as times, a < b as less,
+      trim_scale(round(a, p))::text as rounded,
+      -- Exact: the quotient in units of the last place, halves away from zero, without a rounded division in between.
+      trim_scale(sign(a) * sign(b) * div(2 * abs(a) * 10 ^ p::numeric + abs(b), 2 * abs(b)) / 10 ^ p::numeric)::text as divided
+    from unnest($1::numeric[], $2::numeric[], $3::int[]) with ordinality as t (a, b, p, n) order by n`,
+  [pairs.map(([a]) => a.toString()), pairs.map(([, b]) => b.toString()), pairs.map(([, , places]) => places)])
+  pairs.forEach(([a, b, places], i) => assert.deepEqual({
+    plus: a.plus(b).toString(), minus: a.minus(b).toString(), times: a.times(b).toString(), less: a.isLessThan(b),
+    rounded: a.rounded(places).toString(), divided: a.dividedBy(b, places).toString(),
+  }, rows[i], `${a.toString()} and ${b.toString()} to ${places}`))
+})
+
+test('the server starts only with a user to whom row-level security applies', async () => {
+  const start = (url: string) => spawn(process.execPath, [fileURLToPath(new URL('../src/main.ts', import.meta.url))], { env: { ...process.env, DATABASE_URL: url, PORT: '0' } })
+  const unsafe = start(office.database.ownerUrl)
+  let complaint = ''
+  unsafe.stderr.on('data', (text) => { complaint += text })
+  assert.notEqual((await once(unsafe, 'exit'))[0], 0)
+  assert.match(complaint, /owns no tables/)
+
+  const safe = start(office.database.appUrl)
+  const address = await new Promise<string>((resolve, reject) => {
+    safe.stdout.on('data', (text) => {
+      const found = /http:\/\/[\d.:]+/.exec(String(text))
+      if (found) resolve(found[0])
+    })
+    safe.once('exit', () => reject(new Error('the server did not start')))
+  })
+  assert.deepEqual(await (await fetch(`${address}/api/health`)).json(), { ok: true })
+  safe.kill()
+  await once(safe, 'exit')
+})
+
+test('running the migrations again does nothing', async () => {
+  assert.deepEqual(await migrate(office.database.ownerUrl), [])
+})
