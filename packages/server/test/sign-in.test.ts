@@ -130,6 +130,9 @@ test('a device that signs in again keeps its number and its series, and its old 
   // Also from a session that has ended already.
   await second.send('POST', '/api/sign-out')
   assert.equal((await office.signIn('rami', second.token)).number, first.number)
+  // However long the list of a device has become, it does not lock the device out.
+  const long = await office.signIn('rami', second.token, ...Array.from({ length: 500 }, (_, i) => `${i}`.padStart(43, 'A')))
+  assert.equal(long.number, first.number)
   // One device used for two companies: each finds its own number again.
   const there = await office.signIn('nader', second.token)
   const back = await office.signIn('rami', there.token, second.token)

@@ -1,7 +1,7 @@
 import { billNumber, calculateBill, dayInSyria, reverseEntry, writtenOneWay, type Account, type BillInput, type BillResult, type Currency, type EntryLine, type Problem } from '@mustawfi/books'
 import { isDeepStrictEqual } from 'node:util'
 import type pg from 'pg'
-import { requireMadeBefore, requireTrueDay, type Clock } from './clock.ts'
+import { requireTrueDay, type Clock } from './clock.ts'
 import { select } from './database.ts'
 import { requireOwnAndFresh, type Sender } from './document.ts'
 import { Refusal, refuse } from './refusal.ts'
@@ -44,6 +44,8 @@ export async function postBill(db: pg.PoolClient, session: Sender, sent: { bill:
     refuse(409, 'id-reused', 'id', 'سبق حفظ فاتورة مختلفة بالمعرّف نفسه. افتح فاتورة جديدة وأعد المحاولة.')
   }
 
+  // The clock before any other reason, so that a wrong day is remembered whatever else is wrong.
+  if (sent.bill.corrects) requireTrueDay(clock, sent.bill.madeAt)
   await requireOwnAndFresh(db, session, sent.bill)
   const answer = calculateBill(sent.bill)
   if (!answer.bill) throw new Refusal(422, answer.problems)
@@ -61,8 +63,6 @@ export async function postBill(db: pg.PoolClient, session: Sender, sent: { bill:
   if (bill.date > clock.today) {
     throw new Refusal(422, [{ code: 'future-date', field: 'date', message: 'لا يمكن حفظ فاتورة بتاريخ لاحق لتاريخ اليوم.' }, ...clock.warnings])
   }
-  if (bill.corrects) requireTrueDay(clock, bill.madeAt)
-  else requireMadeBefore(clock, bill.madeAt)
   await requireKnown(db, session, bill, clock)
   if (bill.corrects?.billId === bill.id) refuseUnknownBill()
 
@@ -93,8 +93,8 @@ export async function cancelBill(db: pg.PoolClient, session: Sender, sent: Cance
     const { replacementId, userId, entry, ...before } = existing.reversal
     if (replacementId === null && isDeepStrictEqual(before, cancellation)) return existing
   }
-  await requireOwnAndFresh(db, session, cancellation)
   requireTrueDay(clock, cancellation.madeAt)
+  await requireOwnAndFresh(db, session, cancellation)
   if (cancellation.date !== dayInSyria(new Date(cancellation.madeAt))) {
     refuse(422, 'correction-date', 'date', 'تاريخ التصحيح أو الإلغاء هو يوم إجرائه نفسه.')
   }

@@ -10,11 +10,17 @@ const text = (max: number) => z.string().max(max).regex(/^[^\0\p{Surrogate}]*$/u
 const name = text(200).trim()
 const decimal = z.string().max(60)
 const day = z.string().refine(isDay)
-const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10)))
+// Written in one way, to the millisecond, as a browser does and as it is compared later.
+const moment = z.iso.datetime().refine((text) => isDay(text.slice(0, 10))).transform((text) => new Date(text).toISOString())
 const currency = z.enum(['SYP', 'USD'])
 const wholeNumber = z.int32().positive()
 
-export const signInShape = z.strictObject({ username: text(100), password: text(200), previousTokens: z.array(z.string().regex(/^[\w-]{43}$/)).max(20) })
+export const signInShape = z.strictObject({
+  username: text(100),
+  password: text(200),
+  // Too many are cut off and not refused, or a device could lock itself out.
+  previousTokens: z.array(z.string().regex(/^[\w-]{43}$/)).transform((tokens) => tokens.slice(0, 100)),
+})
 
 /** In whose name something was made, next to the thing itself. */
 export const authorShape = z.looseObject({ userId: id })

@@ -48,8 +48,8 @@ It listens on this machine only. `HOST=0.0.0.0` opens it to the network; put HTT
 
 ## Talk to it
 
-Every request except `/api/health` carries the device's own time in `Device-Time`, such as `2026-12-29T06:00:00.000Z`, and the answer warns if it is more than 10 minutes wrong. Every request except that one and `/api/sign-in` also carries `Authorization: Bearer <token>`. A device that signs in again sends every token it has had, newest first, as `previousTokens`, or `[]`, and so keeps its number in each company; its older sessions there end.
+Every request except `/api/health` carries the device's own time in `Device-Time`, such as `2026-12-29T06:00:00.000Z`, and the answer warns if it is more than 10 minutes wrong. Every request except that one and `/api/sign-in` also carries `Authorization: Bearer <token>`. A device that signs in again sends as `previousTokens` the last token of each user name that has signed in on it, newest first, or `[]`, and so keeps its number in each company; its older sessions there end.
 
-Everything sent to be saved carries `userId`, the user who made it on the device, written down at that moment. It is saved only while that user is signed in. What was refused with `wrong-clock` is not accepted later as it is: the user looks at the date again and the device sends it with a new `madeAt`.
+Everything sent to be saved carries `userId`, the user who made it on the device, written down at that moment. It is saved only while that user is signed in. What was refused with `wrong-clock` or `future-date` is not accepted later as it is: the user looks at the date again and the device sends it with a new `madeAt`.
 
 An answer to something saved is `{ saved, warnings }`; a refusal is `{ problems, reference }`.

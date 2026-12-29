@@ -3,6 +3,8 @@ import { refuse } from './refusal.ts'
 
 /** Ten minutes is what the spec takes for an ordinary difference between two clocks. */
 const tolerance = 10 * 60 * 1000 // not money: a time
+/** Below this, the difference may as well be the time that the request was on its way. */
+const delay = 60 * 1000 // not money: a time
 
 /** What the server knows about the clock of the device that sent a request. */
 export interface Clock {
@@ -11,7 +13,8 @@ export interface Clock {
   today: Day
   /** Whether the clock of the device is wrong by more than the tolerance. */
   wrong: boolean
-  /** A moment written down by the device, on the server's clock. For the order of things, also when the difference is small. */
+  sentAt: Date
+  /** A moment written down by the device, on the server's clock and never later than now. For the order of things. */
   trueTime(madeAt: string): Date
   /** For the user, next to the answer. Empty when the clock is right. */
   warnings: Problem[]
@@ -26,23 +29,26 @@ export function compareClocks(sentAt: Date, now: Date): Clock {
   const wrong = ahead > tolerance || ahead < -tolerance
   return {
     now,
+    sentAt,
     wrong,
     today: dayInSyria(wrong ? now : sentAt),
-    trueTime: (madeAt) => new Date(new Date(madeAt).getTime() - ahead), // not money: a time
+    trueTime: (madeAt) => {
+      const corrected = new Date(new Date(madeAt).getTime() - (ahead > delay || ahead < -delay ? ahead : 0)) // not money: a time
+      return corrected < now ? corrected : now
+    },
     warnings: wrong ? [{ code: 'wrong-clock', field: '', message: message(sentAt, now) }] : [],
   }
 }
 
-/** Nothing is made after it was sent. If it seems so, the clock was changed in between. */
-export function requireMadeBefore(clock: Clock, madeAt: string): void {
-  if (clock.trueTime(madeAt).getTime() > clock.now.getTime() + tolerance) { // not money: a time
-    refuse(422, 'wrong-clock', 'madeAt', 'وقت الحفظ المسجَّل على هذا الجهاز لم يأتِ بعد. تحقق من التاريخ والوقت ثم أعد المحاولة.')
-  }
-}
-
-/** For what the program itself dates "today": corrections, cancellations and rates. */
+/**
+ * For what the program itself dates "today": corrections, cancellations and rates. Nothing is made
+ * after it was sent; if it seems so, the clock was changed in between. The user chooses the date of
+ * any other bill, so for those only a date after today is refused.
+ */
 export function requireTrueDay(clock: Clock, madeAt: string): void {
-  requireMadeBefore(clock, madeAt)
+  if (new Date(madeAt).getTime() > clock.sentAt.getTime() + tolerance) { // not money: a time
+    refuse(422, 'wrong-clock', 'madeAt', 'وقت الحفظ المسجَّل على هذا الجهاز لم يأتِ بعد. تحقق من التاريخ والوقت ثم احفظ من جديد.')
+  }
   if (clock.wrong && dayInSyria(clock.trueTime(madeAt)) !== dayInSyria(new Date(madeAt))) {
     refuse(422, 'wrong-clock', 'madeAt', `لم يُحفظ شيء، لأن التاريخ قد يكون خاطئًا. ${clock.warnings[0]!.message}`)
   }

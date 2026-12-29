@@ -17,7 +17,8 @@ export interface Made {
 /**
  * Before anything new is saved. One device can be used by several people, so what one of them made
  * and could not send must not be saved in the name of the next. And what was refused because of a
- * wrong clock still has the wrong day in it after the clock is set, so it must be made again.
+ * wrong clock, or for a date after today, still has the wrong day in it when that day has come or
+ * the clock is set, so it must be made again.
  */
 export async function requireOwnAndFresh(db: pg.PoolClient, session: Sender, { id, madeAt }: Made): Promise<void> {
   if (session.author !== session.user) {
@@ -25,7 +26,7 @@ export async function requireOwnAndFresh(db: pg.PoolClient, session: Sender, { i
   }
   const refused = await select(db, 'select from wrong_clock_refusals where company_id = $1 and id = $2 and made_at = $3', [session.company, id, madeAt])
   if (refused.length) {
-    refuse(409, 'made-with-wrong-clock', 'madeAt', 'سُجِّل هذا والساعة غير صحيحة، فتاريخه غير موثوق. راجع التاريخ ثم احفظ من جديد.')
+    refuse(409, 'made-with-wrong-clock', 'madeAt', 'رُفض هذا من قبل بسبب التاريخ أو الساعة، فتاريخه غير موثوق. راجع التاريخ ثم احفظ من جديد.')
   }
 }
 

@@ -95,7 +95,7 @@ export function buildApp({ pool, now = () => new Date(), log }: AppOptions): Fas
       try {
         return { saved: await books(request, 'write', (db, session) => job(db, { ...session, author }, body, clock)), warnings: clock.warnings }
       } catch (error) {
-        if (error instanceof Refusal && error.problems.some((p) => p.code === 'wrong-clock')) {
+        if (error instanceof Refusal && error.problems.some((p) => p.code === 'wrong-clock' || p.code === 'future-date')) {
           await books(request, 'write', (db, session) => rememberWrongClock(db, session, 'bill' in body ? body.bill : body))
         }
         throw error

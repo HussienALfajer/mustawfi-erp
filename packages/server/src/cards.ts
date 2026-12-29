@@ -59,12 +59,11 @@ export async function addItem(db: pg.PoolClient, session: Sender, sent: Item): P
 export async function addRate(db: pg.PoolClient, session: Sender, sent: Rate, clock: Clock): Promise<Rate> {
   const card = { ...sent, rate: readPrice(sent.rate, 'rate'), madeAt: new Date(sent.madeAt).toISOString() }
   return addOnce(db, session, card, () => listRates(db, session, card.id), () => {
-    requireTrueDay(clock, card.madeAt)
     if (!isDay(card.date) || card.date > dayInSyria(new Date(card.madeAt))) refuse(422, 'bad-date', 'date', 'أدخل تاريخًا صحيحًا ليس بعد اليوم.')
     return db.query(
       'insert into rates (company_id, user_id, device, id, date, rate, made_at, true_time) values ($1, $2, $3, $4, $5, $6, $7, $8)',
       [session.company, session.user, session.device, card.id, card.date, card.rate, card.madeAt, clock.trueTime(card.madeAt)])
-  })
+  }, () => requireTrueDay(clock, card.madeAt))
 }
 
 /** A text of nothing but spaces or invisible direction marks could be neither seen nor searched for. */
@@ -79,9 +78,10 @@ function readPrice(text: string, field: string): string {
   return value.toString()
 }
 
-async function addOnce<T extends Made>(db: pg.PoolClient, session: Sender, card: T, find: () => Promise<T[]>, insert: () => Promise<unknown>): Promise<T> {
+async function addOnce<T extends Made>(db: pg.PoolClient, session: Sender, card: T, find: () => Promise<T[]>, insert: () => Promise<unknown>, checkClock?: () => void): Promise<T> {
   const [existing] = await find()
   if (!existing) {
+    checkClock?.()
     await requireOwnAndFresh(db, session, card)
     await insert()
   } else if (!isDeepStrictEqual(existing, card)) refuse(409, 'id-reused', 'id', 'سبق حفظ بيانات مختلفة بالمعرّف نفسه. أعد المحاولة من جديد.')
