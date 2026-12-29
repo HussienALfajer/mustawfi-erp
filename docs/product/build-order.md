@@ -6,7 +6,7 @@
 
 | Stage | Modules | Why here |
 |---|---|---|
-| 0. Walking skeleton | One bill from screen to balanced entry to report to print, online and offline | Shows a flaw in the foundation before anything is built on it |
+| 0. Walking skeleton | One bill from screen to balanced entry to report to print, online and offline | Shows a flaw in the foundation before anything is built on it. The visual direction is chosen here, after the spec and before the screen (D16) |
 | 1. Foundation | PLT, GOV, OFF, UXP, RPT, PRN, DOC | Every later module uses them; adding them at the end would mean reopening every module |
 | 2. Books | CUR, ACC, PTY, VCH, FIN | Everything else posts into them |
 | 3. Trade | ITM, STK, PUR, SAL, TAX | Needs currencies, accounts and parties |
