@@ -21,6 +21,7 @@ One place for what the owner decided and what is still open. Newest last. Add a 
 | D13 | 2026-12-29 | O3 settled: version 1, the first that a real company may use, is the system at the end of stage 4 (completion). Building the later stages continues after it | It covers the P1 requirements R1, R3 to R10 and R20, except the point of sale named in R5, which comes in stage 5. Each real company still needs the owner's yes at the time |
 | D14 | 2026-12-29 | O4 settled: TypeScript for the server, the screens and the shared rules, with PostgreSQL | Chosen after a small proof of three candidates; results, limits and the checks that follow from it are in [engineering/stack.md](engineering/stack.md) |
 | D15 | 2026-12-29 | O5 settled: the repository stays public, the product's code included, with all rights reserved | The recommendation was a private repository; the owner chose public. Confirms D8. Anyone can read the code, nobody is granted a right to use it, and what is published cannot be withdrawn. A notice saying so goes in with the first code |
+| D16 | 2026-12-29 | Design starts right after the walking skeleton's spec is approved and before its screen is built. The full design system is built in stage 1, with `UXP` | Two or three directions are shown on the real bill screen and the owner chooses one. Not earlier, because the spec settles what the screen holds; not later, because every module reuses it. Steps in [DESIGN.md](DESIGN.md#when-design-starts) |
 
 ## Open
 

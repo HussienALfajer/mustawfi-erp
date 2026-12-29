@@ -2,6 +2,17 @@
 
 **Status: proposal, 2026-12-29. No visual identity, colours, typeface or component library has been chosen.** This file holds the principles that will survive that choice. When the design system exists, link it here and delete whatever it replaces.
 
+## When design starts
+
+Decision D16 in [decisions.md](decisions.md), 2026-12-29. The dates depend on the spec, so the start is an event, not a day.
+
+| Step | Starts when | Result |
+|---|---|---|
+| 1. Direction | The walking skeleton's spec is approved, before its screen is built | Two or three directions as rendered pages of the bill screen, in Arabic; the owner chooses one. Then colours, typeface, spacing and only the components the bill needs, on screen and in print |
+| 2. Full system | Stage 1 of [product/build-order.md](product/build-order.md), with `UXP` | Tables, lists, forms, reports and prints, in simple and accountant mode, before the modules of stage 2 use them |
+
+Needed from the owner before step 1: a logo or preferred colours if there are any, and two or three programs whose look they like, other than the two competitors.
+
 ## Principles
 
 1. **Right to left is the default, not a translation.** Design in Arabic first and check English second. Numbers, codes, dates and foreign names sit inside right-to-left text without breaking its order. Use logical directions (start, end), never left and right.
