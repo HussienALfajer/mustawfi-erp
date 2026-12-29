@@ -1,6 +1,6 @@
 # Security: threat model
 
-**Status: proposal, 2026-12-29. Written before the architecture exists. Review it when hosting and the stack are decided, and again before the first real customer.**
+**Status: proposal, 2026-12-29. Written before the architecture exists. Hosting and the stack were decided on the same day (D12, D14), so a review is due before the foundation stage, and again before the first real customer. It must cover the on-premises server: there the customer's own staff control the machine, the database and the backups, which this page does not yet consider.**
 
 The aim is to spend caution where it matters and move quickly everywhere else.
 

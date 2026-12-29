@@ -1,6 +1,6 @@
 # Mustawfi ERP (المستوفي)
 
-Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). No code exists yet. The stage is: settle the open decisions, then specify and build a first thin version.
+Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). No code exists yet. The main decisions are settled (D11 to D15); the stage is: specify and build the walking skeleton.
 
 The owner decides and approves but does not read code. Explain results, risks and choices in plain Arabic; keep files in the repository in English and text that users see in Arabic.
 
@@ -8,12 +8,12 @@ The owner decides and approves but does not read code. Explain results, risks an
 
 | Before | Read |
 |---|---|
-| Choosing what to build, or how two goals weigh | `docs/PRODUCT.md`, `docs/decisions.md` |
+| Choosing what to build, or how two goals weigh | `docs/PRODUCT.md`, `docs/decisions.md`, `docs/product/build-order.md` |
 | A feature, data model or screen | `docs/research/comparison-and-requirements.md`, and the feature's lines in `docs/product/feature-list.md` with the nine rules at its top |
 | Any screen or print | `docs/DESIGN.md` |
 | Sign-in, permissions, company data, sync, secrets | `docs/SECURITY.md` |
 | Tax, currency, payroll or payments | `docs/research/syria-market-facts.md`; re-check the fact, the law was changing in 2026 |
-| Writing code or tests, or calling something done | `docs/engineering/verification.md` |
+| Writing code or tests, or calling something done | `docs/engineering/stack.md`, `docs/engineering/verification.md` |
 | How we work, which session or model, cloud and Projects | `docs/engineering/playbook.md`, `docs/engineering/cloud-and-projects.md` |
 
 The competitor study in `docs/research/` (all but `syria-market-facts.md`) is kept in the private repository `HussienALfajer/mustawfi-research` and in that folder on the owner's computer, because this repository is public and the study holds third-party material. Never commit it here. If you need it and it is missing, as in a cloud session, say so instead of guessing.

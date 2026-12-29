@@ -16,31 +16,20 @@ One place for what the owner decided and what is still open. Newest last. Add a 
 | D8 | 2026-12-29 | The GitHub repository is public | Branch rules work without a paid plan. Anyone can read the code and plans. No licence has been chosen, so nobody is granted a right to reuse the code: see O5 |
 | D9 | 2026-12-29 | The competitor study is kept in a separate private repository, `mustawfi-research` | It is never committed here. On the owner's computer its Git data is in `.research.git`; to save a change: `git --git-dir=.research.git add -A`, then `commit` and `push` with the same option |
 | D10 | 2026-12-29 | A finished pull request merges by itself when the checks pass | The owner approves the spec before the work, not the merge after it. Drafts wait. Changes to the checks themselves wait for the owner. Deploying and migrating real data still need the owner's yes |
+| D11 | 2026-12-29 | O1 settled: no first customer segment. The whole system is built module by module in a fixed order: walking skeleton, foundation, books, trade, completion, sales channels, operations, specialisation. One accountant reviews the result at the end of each stage from the books on | The order and its rules are in [product/build-order.md](product/build-order.md). It adds an order to D5; the scope stays complete. The owner finds the accountant |
+| D12 | 2026-12-29 | O2 settled: cloud and an on-premises server are both supported from the beginning, with applications that work offline in both. Each company's books have one home, the cloud or its own server; there is no two-way sync between them | The recommendation was cloud first; the owner chose both. One server program for the two places, not two editions. Every module is checked in both, and safe updates of on-premises servers, moving a company between the two, and an optional encrypted backup to the cloud belong to the foundation stage. `OFF-09` is no longer a later option |
+| D13 | 2026-12-29 | O3 settled: version 1, the first that a real company may use, is the system at the end of stage 4 (completion). Building the later stages continues after it | It covers the P1 requirements R1, R3 to R10 and R20, except the point of sale named in R5, which comes in stage 5. Each real company still needs the owner's yes at the time |
+| D14 | 2026-12-29 | O4 settled: TypeScript for the server, the screens and the shared rules, with PostgreSQL | Chosen after a small proof of three candidates; results, limits and the checks that follow from it are in [engineering/stack.md](engineering/stack.md) |
+| D15 | 2026-12-29 | O5 settled: the repository stays public, the product's code included, with all rights reserved | The recommendation was a private repository; the owner chose public. Confirms D8. Anyone can read the code, nobody is granted a right to use it, and what is published cannot be withdrawn. A notice saying so goes in with the first code |
 
-## Open, in the order to settle them
+## Open
 
-O1 to O4 each block the ones after them. O5 is needed before the first code is pushed. O6 and O7 block nothing yet, but O7 must be settled before public use. The recommendation is Claude's, with its reason.
+Neither blocks building, but O7 must be settled before public use. The recommendation is Claude's, with its reason. O1 to O5 became D11 to D15.
 
 | ID | Question | Recommendation | Why |
 |---|---|---|---|
-| O1 | First segment | Wholesale and general trade | It needs what Mustawfi is best placed to do (currencies, debts, stock, several prices), without cash-drawer hardware on day one |
-| O2 | Hosting | Cloud, with applications that work offline; no local server in version 1 | One system to maintain and update; the internet problem is answered by offline work. An optional local server is `OFF-09` |
-| O3 | Version 1 | The P1 requirements only: R1, R3 to R10, R20 | They are the reasons to switch. Everything else waits for a paying customer |
-| O4 | Technology stack | Compare two or three candidates against the criteria below, with a small proof of offline sync and Arabic printing | Never discussed so far. It is the most expensive decision to reverse |
-| O5 | Licence of the public repository, and whether the product's own code stays public | Keep "all rights reserved" until decided; settle it before the first code | Once published, code can be copied by competitors and cannot be withdrawn |
 | O6 | Price and how customers pay | Settle after five to eight interviews with accountants and traders | Not needed to start building |
 | O7 | Name safety | Check the Syrian trademark register and domains before any public use | Renaming later is expensive |
-
-### Criteria for O4, the stack
-
-1. Builds, runs and tests fully on Ubuntu in a cloud session, so Claude can check its own work. Anything that needs Windows is a small separate part.
-2. Real offline work on Windows, web and Android with one shared set of money rules, not one copy per platform.
-3. Exact decimals from the database to the screen.
-4. Database-enforced separation between companies.
-5. Good Arabic: right-to-left layout, shaping in PDF and thermal printing.
-6. Fast on old Windows machines.
-7. Widely used and stable, so Claude writes it well and a human developer can be hired for it.
-8. Few moving parts: one language where possible, one database, one deployable server.
 
 ## Facts that need a person outside this project
 
