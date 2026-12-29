@@ -7,6 +7,9 @@ import type { Session } from './sign-in.ts'
 // Customers, items and exchange rates. The device chooses the id, so sending the same card twice
 // adds it once.
 
+// Ten minutes is what the spec takes for an ordinary difference between two clocks.
+const clockTolerance = 10 * 60 * 1000 // not money: a time
+
 export interface Customer { id: string; name: string; whatsapp: string | null; madeAt: string }
 export interface Item { id: string; name: string; unit: string; price: string; currency: Currency; madeAt: string }
 export interface Rate { id: string; date: string; rate: string; madeAt: string }
@@ -50,8 +53,8 @@ export async function addRate(db: pg.PoolClient, session: Session, sent: Rate, n
   const card = { ...sent, rate: readPrice(sent.rate, 'rate'), madeAt: new Date(sent.madeAt).toISOString() }
   if (!isDay(card.date) || card.date > dayInSyria(now)) refuse(422, 'bad-date', 'date', 'أدخل تاريخًا صحيحًا ليس بعد اليوم.')
   // The latest rate of a day is the one made last, so a clock that is ahead would win over every
-  // rate entered after it. Ten minutes is what the spec takes for an ordinary difference.
-  if (card.date > dayInSyria(new Date(card.madeAt)) || new Date(card.madeAt).getTime() > now.getTime() + 10 * 60 * 1000) {
+  // rate entered after it.
+  if (card.date > dayInSyria(new Date(card.madeAt)) || new Date(card.madeAt).getTime() > now.getTime() + clockTolerance) {
     refuse(422, 'wrong-clock', 'madeAt', 'ساعة هذا الجهاز غير صحيحة. اضبط التاريخ والوقت ثم أعد المحاولة.')
   }
   return addOnce(card, () => listRates(db, session, card.id), () => db.query(

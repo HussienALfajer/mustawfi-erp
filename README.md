@@ -44,4 +44,4 @@ And start the server, on port 3000 unless `PORT` says otherwise:
 DATABASE_URL='postgres://mustawfi_app:...@127.0.0.1:5432/mustawfi' npm start
 ```
 
-It listens on this machine only. `HOST=0.0.0.0` opens it to the network; put HTTPS in front of it first, because passwords and sessions pass through it.
+It listens on this machine only. `HOST=0.0.0.0` opens it to the network; put HTTPS in front of it first, because passwords and sessions pass through it. Do not open it to anyone outside the project yet: there is no limit on guessing passwords and a session does not end.

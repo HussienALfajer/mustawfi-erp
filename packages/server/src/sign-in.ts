@@ -10,11 +10,11 @@ export interface Session {
 }
 
 // OWASP's settings for scrypt with 32 MB of memory. They are stored with each hash, so they can be raised later.
-const cost = { N: 2 ** 15, r: 8, p: 3 }
+const cost = { N: 2 ** 15, r: 8, p: 3 } // not money: sizes
 
 function derive(password: string, salt: Buffer, { N, r, p }: typeof cost): Promise<Buffer> {
   return new Promise((resolve, reject) =>
-    scrypt(password.normalize('NFKC'), salt, 32, { N, r, p, maxmem: 256 * N * r }, (error, key) => (error ? reject(error) : resolve(key))))
+    scrypt(password.normalize('NFKC'), salt, 32, { N, r, p, maxmem: 256 * N * r }, (error, key) => (error ? reject(error) : resolve(key)))) // not money: a size
 }
 
 export async function hashPassword(password: string): Promise<string> {

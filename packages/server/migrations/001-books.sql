@@ -226,6 +226,48 @@ begin
   end loop;
 end $$;
 
+-- Nor does a posted document grow: its lines and its entry are written in the transaction that writes
+-- the document itself. xmin is the transaction that wrote a row.
+create function refuse_late_line() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  written xid;
+begin
+  if tg_table_name = 'entry_lines' then
+    select xmin into written from entries where company_id = new.company_id and bill_id = new.bill_id and kind = new.kind;
+  elsif tg_table_name = 'entries' and to_jsonb(new) ->> 'kind' = 'reversal' then
+    select xmin into written from reversals where company_id = new.company_id and bill_id = new.bill_id;
+  else
+    select xmin into written from bills where company_id = new.company_id and id = new.bill_id;
+  end if;
+  if written is distinct from pg_current_xact_id()::xid then
+    raise exception 'the document is already posted, or does not exist' using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+create trigger same_transaction before insert on bill_lines for each row execute function refuse_late_line();
+create trigger same_transaction before insert on entries for each row execute function refuse_late_line();
+create trigger same_transaction before insert on entry_lines for each row execute function refuse_late_line();
+
+-- A bill is committed with lines that add up to its total and with its entry; a reversal with its entry.
+create function check_complete() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  document uuid := case tg_table_name when 'bills' then to_jsonb(new) ->> 'id' else to_jsonb(new) ->> 'bill_id' end;
+begin
+  if not exists (select from entries where company_id = new.company_id and bill_id = document and date = new.date
+                   and kind = case tg_table_name when 'bills' then 'bill' else 'reversal' end)
+    or (tg_table_name = 'bills' and (to_jsonb(new) ->> 'total')::numeric is distinct from
+          (select sum(total) from bill_lines where company_id = new.company_id and bill_id = document)) then
+    raise exception 'the document is incomplete' using errcode = 'check_violation';
+  end if;
+  return null;
+end $$;
+create constraint trigger complete after insert on bills
+  deferrable initially deferred for each row execute function check_complete();
+create constraint trigger complete after insert on reversals
+  deferrable initially deferred for each row execute function check_complete();
+
 -- Company separation, the second layer. The server names the company at the start of each
 -- transaction; without a name nothing is visible.
 create function current_company() returns uuid language sql stable

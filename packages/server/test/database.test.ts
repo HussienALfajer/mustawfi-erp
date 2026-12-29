@@ -52,6 +52,7 @@ test('I1: an entry that does not balance cannot be committed, and a line must eq
   const { bill } = await (await office.signIn('rami')).save({ customerId: ahmad, lines: [[item, '1', '500']] })
   const add = (...lines: string[]) => owner.query(`
     begin;
+    insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, user_id, device from bills where id = '${bill.id}';
     insert into entries values ('${office.companies[0].id}', '${bill.id}', 'reversal', '2026-12-29');
     ${lines.map((line, i) => `insert into entry_lines values ('${office.companies[0].id}', '${bill.id}', 'reversal', ${i + 1}, ${line});`).join('\n')}
     commit`).finally(() => owner.query('rollback'))
@@ -59,6 +60,31 @@ test('I1: an entry that does not balance cannot be committed, and a line must eq
   await assert.rejects(add(`'sales', null, 'debit', 'SYP', 500, 1, 500`, `'cash-syp', null, 'credit', 'SYP', 499.99, 1, 499.99`), /does not balance/)
   await assert.rejects(add(`'sales', null, 'debit', 'USD', 4.15, 121.5, 504.22`, `'cash-syp', null, 'credit', 'SYP', 504.22, 1, 504.22`), /check constraint/)
   await assert.rejects(add(`'sales', null, 'debit', 'SYP', 500, 1, 500`, `'customers', null, 'credit', 'SYP', 500, 1, 500`), /check constraint/)
+})
+
+test('nothing is added to a posted document later, and no document is committed half', async () => {
+  const { ahmad, item } = names(office)
+  const company = office.companies[0].id
+  const { bill } = await (await office.signIn('rami')).save({ customerId: ahmad, lines: [[item, '1', '500']] })
+  const app = new pg.Client({ connectionString: office.database.appUrl })
+  await app.connect()
+  await app.query(`select set_config('mustawfi.company', $1, false)`, [company])
+  const attempt = async (rule: RegExp, sql: string) => {
+    await assert.rejects(app.query(`begin; ${sql}; commit`), rule, sql)
+    await app.query('rollback')
+  }
+  await attempt(/already posted/, `insert into entry_lines values
+    ('${company}', '${bill.id}', 'bill', 8, 'cash-syp', null, 'debit', 'SYP', 777, 1, 777),
+    ('${company}', '${bill.id}', 'bill', 9, 'sales', null, 'credit', 'SYP', 777, 1, 777)`)
+  await attempt(/already posted/, `insert into bill_lines values ('${company}', '${bill.id}', 9, '${item}', 1, 1, 1)`)
+  // The reversal's entry without the reversal itself, and the other way round.
+  await attempt(/already posted/, `insert into entries values ('${company}', '${bill.id}', 'reversal', '2026-12-29')`)
+  await attempt(/incomplete/, `insert into reversals select company_id, gen_random_uuid(), id, null, date, '', made_at, user_id, device from bills where id = '${bill.id}'`)
+  const copy = `insert into bills (company_id, id, device, serial, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id)
+    select company_id, '00000000-0000-4000-8000-00000000000f', device, serial + 1, date, customer_id, currency, paid_syp, paid_usd, total, paid, remainder, made_at, user_id from bills where id = '${bill.id}'`
+  await attempt(/incomplete/, copy)
+  await attempt(/incomplete/, `${copy}; insert into bill_lines values ('${company}', '00000000-0000-4000-8000-00000000000f', 1, '${item}', 1, 500, 500)`)
+  await app.end()
 })
 
 test('no column holds money inexactly, and every whole-number column is known not to be money', async () => {

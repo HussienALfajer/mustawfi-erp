@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
 import pg from 'pg'
 import { billNumber, calculateBill, customerBalance, trialBalance, type Account } from '@mustawfi/books'
+import { inCompany } from '../src/database.ts'
 import { entriesOf, names, openOffice, type Books, type Device, type Office } from './office.ts'
 
 let office: Office
@@ -185,6 +186,27 @@ test('a rate from a device whose clock is ahead is refused, so it cannot outrank
   assert.equal((await send('2026-12-29', '2026-12-29T06:09:00Z')).status, 200)
 })
 
+test('the rates come latest day first, so a back-dated rate typed today does not outrank today', async () => {
+  const device = await office.signIn('rami')
+  const today = (await device.books()).rates[0]!
+  const backDated = { id: randomUUID(), date: '2026-12-01', rate: '99', madeAt: '2026-12-29T06:05:00Z' }
+  assert.equal((await device.send('POST', '/api/rates', backDated)).status, 200)
+  const { rates } = await device.books()
+  assert.deepEqual(rates[0], today)
+  assert.deepEqual(rates.map((r) => r.date), rates.map((r) => r.date).sort().reverse())
+})
+
+test('a copy of the books is of one moment, also when a bill is saved while it is read', async () => {
+  const { ahmad, item } = names(office)
+  const device = await office.signIn('rami')
+  const count = async (db: pg.PoolClient) => (await db.query('select count(*)::int as n from bills')).rows[0].n
+  await inCompany(office.pool, office.companies[0].id, 'read', async (db) => {
+    const before = await count(db)
+    await device.save({ customerId: ahmad, lines: [[item, '1', '500']] })
+    assert.equal(await count(db), before)
+  })
+})
+
 test('the server believes nothing that a device calculated', async () => {
   const { ahmad, item } = names(office)
   const device = await office.signIn('rami')
@@ -192,6 +214,12 @@ test('the server believes nothing that a device calculated', async () => {
   const { result } = calculateBill(bill)
   const send = (changed: object) => device.send('POST', '/api/bills', { bill, result, ...changed })
 
+  // S0-d: every part of the device's result is compared, not only its totals.
+  const [first, ...others] = result!.entry
+  for (const changed of [{ lineTotals: ['4999.99'] }, { total: '5000.01' }, { paid: '1999.99' }, { entry: others }, { entry: [{ ...first!, account: 'cash-usd' }, ...others] }]) {
+    const answer = await send({ result: { ...result, ...changed } })
+    assert.deepEqual([answer.status, answer.body.problems[0]!.code], [409, 'result-differs'], JSON.stringify(changed))
+  }
   const cheaper = await send({ result: { ...result, remainder: '2999.99' } })
   assert.deepEqual([cheaper.status, cheaper.body.problems[0]!.code], [409, 'result-differs'])
   assert.match(cheaper.body.reference, /^[2-9A-Z]{8}$/)

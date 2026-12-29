@@ -13,6 +13,8 @@ TS = {
     "the number type": r"(?:[:|<=]|\bas|=>)\s*number\b|,\s*number\s*>|\bnumber\[\]",
     "a conversion to a number": r"\b(Number|parseFloat|parseInt)\b\s*[.(]|\bas(Int|Uint)N\b|\bMath\.",
     "a conversion with +": r"(?:^|[=(,:?\[{>]|=>|return)\s*\+\s*[A-Za-z_(]",
+    # Rows from the database have no types, so the compiler does not stop arithmetic on their amounts.
+    "arithmetic outside Decimal": r"(?<!select)(?<!export)(?<=[\w)\]!])\s*(?:(?<!\*)\*\*?|(?<!/)/(?!/)|%)=?\s*[\w(]|[\w)\]!]\s+-=?\s+[\w(]",
     "a decimal fraction": r"(?<![\w.])\d+\.\d+",
     "number formatting": r"\.(toFixed|toPrecision|toLocaleString)\(|\bNumberFormat\b",
     "a number in a request": r"\bz\.(number|coerce|float32|float64|int)\b",
@@ -25,6 +27,8 @@ SQL = {
 
 def problems(path, text):
     rules, comment = (SQL, r"--.*") if path.endswith(".sql") else (TS, r"//.*|/\*.*?\*/")
+    if path == "packages/books/src/decimal.ts":  # the one place for arithmetic, on whole bigints
+        rules = {what: rule for what, rule in rules.items() if what != "arithmetic outside Decimal"}
     # Comments and texts may say anything. Newlines stay, so that the line numbers are right.
     code = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group()), text, flags=re.S)
     for number, (raw, line) in enumerate(zip(text.split("\n"), code.split("\n")), 1):
@@ -32,6 +36,7 @@ def problems(path, text):
             continue
         if not path.endswith(".sql"):
             line = re.sub(r"'(?:[^'\\]|\\.)*'", "''", line)
+            line = re.sub(r"\(/(?:[^/\\]|\\.)+/[a-z]*", "(''", line)
         line = re.sub(comment, "", line)
         for what, rule in rules.items():
             if re.search(rule, line):
@@ -40,8 +45,9 @@ def problems(path, text):
 
 # The check itself is checked: each of these must be caught, and none of those below.
 BAD = ["let a: number", "f(x: number, y)", "x as number", "Number(a)", "Number.parseFloat(a)", "parseFloat(a)", "Math.round(a)", "const a = +b",
-       "return +total", "f(+a)", "const a = 0.1", "a.toFixed(2)", "price: z.number()", "z.coerce", "Record<string, number>", "number[]"]
-GOOD = ["const a = b + c", "'0.10'", "// about a number", "let port: number // not money: a port", "billNumber(b)", "device.number", "f(number)", "(id, number, name)", "{ number: 1 }", "Decimal.of('4.15')"]
+       "return +total", "f(+a)", "const a = 0.1", "a.toFixed(2)", "price: z.number()", "z.coerce", "Record<string, number>", "number[]",
+       "String(b.total - b.paid)", "b.total * b.rate", "a.x / b.y", "total -= paid", "b.rate ** two"]
+GOOD = ["const a = b + c", "'0.10'", "// about a number", "let port: number // not money: a port", "billNumber(b)", "device.number", "f(number)", "(id, number, name)", "{ number: 1 }", "Decimal.of('4.15')", "a.minus(b)", "'select * from bills'"]
 missed = [s for s in BAD if not list(problems("x.ts", s))] + [s for s in GOOD if list(problems("x.ts", s))]
 missed += [s for s in ["a real,", "a numeric(12,2)", "a double precision", "a money"] if not list(problems("x.sql", s))]
 if missed:

@@ -48,6 +48,12 @@ test('a conversion without a rate is refused; a bill wholly in pounds needs none
   assert.equal(proposeUnitPrice({ price: d('4.15'), currency: 'USD' }, 'SYP', null), null)
 })
 
+test('an item priced in pounds gets a dollar price on a dollar bill, up to 4 decimals', () => {
+  assert.equal(proposeUnitPrice({ price: d('500'), currency: 'SYP' }, 'USD', d('121.50'))!.toString(), '4.1152') // 4.11522...
+  assert.equal(proposeUnitPrice({ price: d('500'), currency: 'SYP' }, 'USD', d('125'))!.toString(), '4')
+  assert.equal(proposeUnitPrice({ price: d('4.15'), currency: 'USD' }, 'USD', null)!.toString(), '4.15')
+})
+
 test('dollars need the warning, on the bill or in the payment (D17)', () => {
   refused(bill({ currency: 'USD', rate: '125', lines: [['1', '4']], dollarWarning: null }), 'no-dollar-warning', 'currency')
   refused(bill({ ...e2, paid: { SYP: '0', USD: '1' }, dollarWarning: null }), 'no-dollar-warning', 'currency')

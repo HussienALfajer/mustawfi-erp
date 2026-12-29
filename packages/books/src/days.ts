@@ -14,5 +14,5 @@ export function isDay(text: string): boolean {
  * disagree with the server about which day it is.
  */
 export function dayInSyria(moment: Date): Day {
-  return new Date(moment.getTime() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  return new Date(moment.getTime() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10) // not money: a time
 }
