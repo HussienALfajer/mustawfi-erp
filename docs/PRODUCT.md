@@ -26,7 +26,7 @@ When two of them collide, the higher one wins.
 2. **Nothing is lost.** Not in a power cut, an internet cut, a sync conflict, a failed import or an expired subscription. Reading, printing and exporting always work.
 3. **The user understands what happened.** Plain Arabic: what happened, what to do next. No internal terms, no English error text.
 4. **Fast for the person who uses it all day.** Keyboard first, dense where accountants work, simple where sellers work.
-5. **Syrian reality first.** Pounds on domestic documents, several exchange rates, weak internet, old hardware, laws that change by circular.
+5. **Syrian reality first.** Pounds by default on domestic documents (D17), several exchange rates, weak internet, old hardware, laws that change by circular.
 6. **Deep where it matters, absent elsewhere.** One finished feature beats five that exist only in the menu.
 
 ## What we do not do

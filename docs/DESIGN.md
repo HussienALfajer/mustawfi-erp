@@ -19,7 +19,7 @@ Needed from the owner before step 1: a logo or preferred colours if there are an
 2. **Keyboard first for daily work.** A ten-line bill is entered without touching the mouse (requirement R10). Focus is always visible, Enter moves to the next useful field, and shortcuts are shown where they apply.
 3. **One pattern per job.** Each module has the same three groups: data, operations, reports. Every list, card and document behaves like the others. A new pattern needs a reason in the spec.
 4. **Dense for the accountant, calm for everyone else.** `UXP-02`: simple mode and accountant mode over the same data.
-5. **Money is unmistakable.** Always show the currency. Align digits, use the same number of decimals in a column, and never rely on colour alone for a negative amount. Domestic documents show pounds only.
+5. **Money is unmistakable.** Always show the currency. Align digits, use the same number of decimals in a column, and never rely on colour alone for a negative amount. Domestic documents are in pounds unless the user chose otherwise after the warning (D17); an internal foreign price never shows.
 6. **Say what happened and what to do.** An error names the problem, the next step and a reference number. An empty list says why it is empty and offers the first action. A slow action shows progress. An offline or unsynced document says so on the document itself.
 7. **Show the effect before a big change.** Repricing, import, rate changes and back-dated purchases show what will change before saving (R4, R12, R20).
 8. **Works on old hardware.** Assume a small screen, a slow processor and a weak connection.
