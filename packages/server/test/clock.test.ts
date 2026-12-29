@@ -209,6 +209,17 @@ test('a wrong day is remembered whatever else is wrong, and however exactly the 
   const again = await office.signIn('rami', salma.token)
   assert.deepEqual(outcome(await again.send('POST', '/api/cancellations', cancellation)), [409, 'made-with-wrong-clock'])
   assert.deepEqual(outcome(await again.send('POST', '/api/bills', sale)), [409, 'made-with-wrong-clock'])
+
+  // An ordinary bill, dated tomorrow by a clock that is ahead.
+  again.ahead = 24 * hours
+  const early = again.draft({ customerId: ahmad, lines: [[item, '1', '400']] })
+  const ordinary = { bill: early, result: calculateBill(early).result, userId: again.userId }
+  const other = await office.signIn('salma', again.token)
+  assert.deepEqual(outcome(await other.send('POST', '/api/bills', ordinary)), [422, 'future-date'])
+  office.clock.now = new Date(start.getTime() + 24 * hours)
+  const author = await office.signIn('rami', other.token)
+  assert.deepEqual(outcome(await author.send('POST', '/api/bills', ordinary)), [409, 'made-with-wrong-clock'])
+  office.clock.now = start
 })
 
 test('a request that was long on its way does not change the order of the rates', async () => {

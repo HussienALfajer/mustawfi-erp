@@ -46,6 +46,9 @@ export async function postBill(db: pg.PoolClient, session: Sender, sent: { bill:
 
   // The clock before any other reason, so that a wrong day is remembered whatever else is wrong.
   if (sent.bill.corrects) requireTrueDay(clock, sent.bill.madeAt)
+  if (sent.bill.date > clock.today) {
+    throw new Refusal(422, [{ code: 'future-date', field: 'date', message: 'لا يمكن حفظ فاتورة بتاريخ لاحق لتاريخ اليوم.' }, ...clock.warnings])
+  }
   await requireOwnAndFresh(db, session, sent.bill)
   const answer = calculateBill(sent.bill)
   if (!answer.bill) throw new Refusal(422, answer.problems)
@@ -59,9 +62,6 @@ export async function postBill(db: pg.PoolClient, session: Sender, sent: { bill:
   const next = await nextSerial(db, session)
   if (bill.serial !== next) {
     refuse(409, 'serial', 'serial', `الرقم التالي على هذا الجهاز هو ${billNumber({ device: bill.device, serial: next })}. حدّث الصفحة ثم أعد المحاولة.`)
-  }
-  if (bill.date > clock.today) {
-    throw new Refusal(422, [{ code: 'future-date', field: 'date', message: 'لا يمكن حفظ فاتورة بتاريخ لاحق لتاريخ اليوم.' }, ...clock.warnings])
   }
   await requireKnown(db, session, bill, clock)
   if (bill.corrects?.billId === bill.id) refuseUnknownBill()
