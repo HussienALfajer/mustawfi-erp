@@ -69,7 +69,7 @@ export async function addRate(db: pg.PoolClient, session: Sender, sent: Rate, cl
 
 /** A text of nothing but spaces or invisible direction marks could be neither seen nor searched for. */
 function requireVisible(text: string, field: string, message: string): void {
-  if (text.search(/[^\s\p{C}\p{Default_Ignorable_Code_Point}]/u) < 0) refuse(422, 'empty', field, message)
+  if (text.search(/[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u) < 0) refuse(422, 'empty', field, message)
 }
 
 /** Prices and rates: positive, up to 4 decimals. */

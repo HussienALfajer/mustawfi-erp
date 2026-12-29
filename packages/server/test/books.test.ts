@@ -299,7 +299,7 @@ test('a name that nobody can see is refused, and an address that cannot be read 
   const device = await office.signIn('rami')
   const madeAt = '2026-12-29T06:00:00Z'
   const item = { name: 'مادة', unit: '%', price: '1', currency: 'SYP', madeAt }
-  for (const nothing of ['', '\u202a', ' \u200f\u2069 ', '\u3164']) {
+  for (const nothing of ['', '\u202a', ' \u200f\u2069 ', '\u3164', '\u2800', '\u064b']) {
     for (const [url, card, message] of [
       ['/api/customers', { name: nothing, whatsapp: null, madeAt }, 'أدخل الاسم.'],
       ['/api/items', { ...item, name: nothing }, 'أدخل الاسم.'],
