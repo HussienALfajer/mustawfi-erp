@@ -1,6 +1,6 @@
 # Mustawfi ERP (المستوفي)
 
-Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). No code exists yet. The main decisions are settled (D11 to D15); the stage is: specify and build the walking skeleton.
+Arabic-first accounting and ERP system for Syrian companies in several business fields, positioned against Al-Ameen (الأمين) and Wakeed (وكيد). The main decisions are settled (D11 to D15); the stage is: build the walking skeleton. Its first part, the books, exists in `packages/`; how to run it is in `README.md`.
 
 The owner decides and approves but does not read code. Explain results, risks and choices in plain Arabic; keep files in the repository in English and text that users see in Arabic.
 
