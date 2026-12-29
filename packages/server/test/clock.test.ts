@@ -88,6 +88,13 @@ test('the latest rate is the one that was entered last, whatever the clocks of t
   office.clock.now = start
 })
 
+test('a rate cannot be dated after the day on which it was entered', async () => {
+  const one = await device(0)
+  const send = (date: string, madeAt: string) => one.send('POST', '/api/rates', { id: randomUUID(), date, rate: '130', madeAt })
+  assert.deepEqual(outcome(await send('2026-12-30', '2026-12-29T06:00:00Z')), [422, 'bad-date'])
+  assert.deepEqual(outcome(await send('2026-12-29', '2026-12-28T06:00:00Z')), [422, 'bad-date'])
+})
+
 test('something that was made later than now is refused, also when the clock was set right in between', async () => {
   const { ahmad, item } = names(office)
   const one = await device(0)
